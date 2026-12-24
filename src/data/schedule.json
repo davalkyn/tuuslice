@@ -1,48 +1,48 @@
 {
   "timezone": "Africa/Johannesburg",
-  "note": "Overnight streams, 11 PM to 8 AM South African time, through launch week.",
+  "note": "Extra streams get announced in Discord and Telegram first.",
   "slots": [
     {
       "day": "Monday",
-      "start": "23:00",
-      "durationMinutes": 540,
-      "title": "GTA 6 overnight stream: news, preload and launch countdown"
+      "start": "20:00",
+      "durationMinutes": 180,
+      "title": "Live on Kick"
     },
     {
       "day": "Tuesday",
-      "start": "23:00",
-      "durationMinutes": 540,
-      "title": "GTA 6 overnight stream: news, preload and launch countdown"
+      "start": "20:00",
+      "durationMinutes": 180,
+      "title": "Live on Kick"
     },
     {
       "day": "Wednesday",
-      "start": "23:00",
-      "durationMinutes": 540,
-      "title": "GTA 6 overnight stream: news, preload and launch countdown"
+      "start": "20:00",
+      "durationMinutes": 180,
+      "title": "Live on Kick"
     },
     {
       "day": "Thursday",
-      "start": "23:00",
-      "durationMinutes": 540,
-      "title": "GTA 6 overnight stream: news, preload and launch countdown"
+      "start": "20:00",
+      "durationMinutes": 180,
+      "title": "Live on Kick"
     },
     {
       "day": "Friday",
-      "start": "23:00",
-      "durationMinutes": 540,
-      "title": "GTA 6 overnight stream: news, preload and launch countdown"
+      "start": "20:00",
+      "durationMinutes": 180,
+      "title": "Live on Kick"
     },
     {
       "day": "Saturday",
-      "start": "23:00",
-      "durationMinutes": 540,
-      "title": "GTA 6 overnight stream: news, preload and launch countdown"
+      "start": "20:00",
+      "durationMinutes": 180,
+      "title": "Live on Kick"
     },
     {
       "day": "Sunday",
-      "start": "23:00",
-      "durationMinutes": 540,
-      "title": "GTA 6 overnight stream: news, preload and launch countdown"
+      "start": "20:00",
+      "durationMinutes": 180,
+      "title": "Live on Kick"
     }
   ]
 }

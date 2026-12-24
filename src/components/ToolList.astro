@@ -1,0 +1,19 @@
+---
+import { TOOLS } from "../lib/tools";
+import Shape from "./Shape.astro";
+---
+<ul class="tools">
+  {TOOLS.map((t) => (
+    <li data-rise><a href={t.href}><Shape name={t.shape} /><strong class="display">{t.name}</strong><span>{t.blurb}</span></a></li>
+  ))}
+</ul>
+<style>
+  .tools a { display: grid; grid-template-columns: 84px minmax(0, 4fr) minmax(0, 5fr); gap: 0 clamp(1rem, 3vw, 2.5rem); align-items: center; padding: 1.3rem 0; text-decoration: none; border-top: 4px solid var(--ink); position: relative; isolation: isolate; }
+  .tools li:last-child a { border-bottom: 4px solid var(--ink); }
+  .tools a::before { content: ""; position: absolute; z-index: -1; inset: 0 -1.2rem; background: var(--hov, var(--y)); clip-path: polygon(0 62%, 100% 38%, 100% 38%, 0 62%); transition: clip-path 0.5s var(--out); }
+  .tools a:hover::before { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+  .tools svg { width: 84px; color: var(--pk); transition: transform 0.6s var(--out); }
+  .tools a:hover svg { transform: rotate(90deg); }
+  .tools strong { font-size: clamp(1.9rem, 4.2vw, 3.4rem); }
+  @media (max-width: 700px) { .tools a { grid-template-columns: 56px minmax(0, 1fr); } .tools svg { width: 56px; } .tools span { grid-column: 2; } }
+</style>

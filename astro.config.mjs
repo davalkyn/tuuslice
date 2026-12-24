@@ -10,7 +10,7 @@ import sitemap, { ChangeFreqEnum } from "@astrojs/sitemap";
 const SITE = (process.env.SITE_URL || "https://tuuslice.thevoid.workers.dev").replace(/\/+$/, "");
 
 // Last-modified dates for the sitemap, read from each post's frontmatter.
-const SECTION_PATHS = { news: "news", guides: "guides", tips: "tips", blog: "blog" };
+const SECTION_PATHS = { news: "news", guides: "guides", blog: "blog" };
 const lastmod = new Map();
 for (const [folder, path] of Object.entries(SECTION_PATHS)) {
   const dir = join("src/content", folder);
@@ -37,7 +37,7 @@ export default defineConfig({
         const date = lastmod.get(path);
         if (date) return { ...item, lastmod: date, changefreq: ChangeFreqEnum.WEEKLY, priority: 0.7 };
         if (path === "/") return { ...item, lastmod: newest, changefreq: ChangeFreqEnum.DAILY, priority: 1.0 };
-        if (/^\/(news|guides|tips|blog)\/$/.test(path)) return { ...item, lastmod: newest, changefreq: ChangeFreqEnum.DAILY, priority: 0.8 };
+        if (/^\/(guides|blog)\/$/.test(path)) return { ...item, lastmod: newest, changefreq: ChangeFreqEnum.DAILY, priority: 0.8 };
         return { ...item, changefreq: ChangeFreqEnum.WEEKLY, priority: 0.6 };
       },
     }),

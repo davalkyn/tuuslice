@@ -1,0 +1,34 @@
+---
+// The profile-picture mascot as two independent halves. motion.ts drives the
+// extruded edge, the pupils and the cut angle.
+interface Props { class?: string; eager?: boolean }
+const { class: cls, eager = false } = Astro.props;
+const uid = Math.random().toString(36).slice(2, 7);
+const halves = ["a", "b"];
+---
+<div class:list={["mascot", cls]} data-mascot>
+  <div class="mascot__tilt">
+    {halves.map((h) => (
+      <div class={`mascot__half mascot__half--${h}`} aria-hidden={h === "b" ? "true" : undefined}>
+        {Array.from({ length: 9 }, (_, i) => <img class="mascot__edge" style={`--i:${9 - i}`} src="/brand/mascot-edge.svg" alt="" width="720" height="655" />)}
+        <img src="/brand/mascot-face.svg" alt={h === "a" ? "The tuuslice mascot: a grinning gamer in a backwards cap, glasses and a headset" : ""} width="720" height="655" fetchpriority={eager ? "high" : undefined} />
+        <svg viewBox="0 0 720 655" aria-hidden="true">
+          <clipPath id={`l${uid}${h}`}><path d="M314 306C328 285 350 277 374 276C404 276 423 289 432 308C412 301 396 299 375 299C350 300 334 306 314 306Z" /></clipPath>
+          <clipPath id={`r${uid}${h}`}><path d="M500 303C510 285 522 279 536 278L560 278C572 280 577 288 580 294C562 293 548 294 536 296C524 299 514 303 500 303Z" /></clipPath>
+          <g clip-path={`url(#l${uid}${h})`}><ellipse class="pupil" cx="372" cy="288" rx="19" ry="22" fill="#14101e" /></g>
+          <g clip-path={`url(#r${uid}${h})`}><ellipse class="pupil" cx="541" cy="287" rx="13" ry="17" fill="#14101e" /></g>
+        </svg>
+      </div>
+    ))}
+  </div>
+</div>
+<style>
+  .mascot { position: relative; aspect-ratio: 720 / 655; perspective: 900px; cursor: pointer; touch-action: pan-y; }
+  .mascot__tilt { position: absolute; inset: 0; transform: rotateX(calc(var(--ty, 0) * -9deg)) rotateY(calc(var(--tx, 0) * 12deg)); will-change: transform; }
+  .mascot__half { position: absolute; inset: 0; will-change: transform; transition: transform 0.7s cubic-bezier(0.2, 1.5, 0.4, 1); }
+  .mascot__half--a { clip-path: polygon(-30% -30%, 130% -30%, 130% 26%, -30% 74%); }
+  .mascot__half--b { clip-path: polygon(-30% 73.6%, 130% 25.6%, 130% 130%, -30% 130%); }
+  .mascot img, .mascot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mascot__edge { transform: translate(calc(var(--i) * var(--ex, 2.4px)), calc(var(--i) * var(--ey, 2.4px))); }
+  .pupil { transform: translate(calc(var(--lx, 0) * 1px), calc(var(--ly, 0) * 1px)); }
+</style>

@@ -1,0 +1,33 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import AuraStrip from "./AuraStrip.astro";
+interface Props { title: string; heading: string; description: string; lead: string }
+const { title, heading, description, lead } = Astro.props;
+const ld = { "@context": "https://schema.org", "@type": "WebApplication", name: title, description, url: new URL(Astro.url.pathname, Astro.site).toString(), applicationCategory: "UtilitiesApplication", operatingSystem: "Any", isAccessibleForFree: true, creator: { "@id": new URL("/#creator", Astro.site).toString() } };
+---
+<BaseLayout title={title} description={description} jsonLd={ld}>
+  <section class="band flat page-top">
+    <div class="wrap">
+      <div class="split top"><h1 data-slice>{heading}</h1><p class="lead">{lead}</p></div>
+      <div class="gap-top"><slot /></div>
+    </div>
+  </section>
+  <section class="band w">
+    <div class="wrap">
+      <div class="prose"><slot name="about" /></div>
+      <p class="gap-top"><a class="tlink" href="/tools/">More free tools</a></p>
+      <div class="gap-top"><AuraStrip /></div>
+    </div>
+  </section>
+</BaseLayout>
+<style is:global>
+  .tool { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+  .tool__form { display: grid; gap: 1.2rem; }
+  .tool__out { background: var(--ink); color: var(--w); padding: clamp(1.4rem, 3vw, 2.4rem); --fo: var(--y); --c: 30px; display: grid; gap: 1.2rem; }
+  .tool__big { font-weight: 900; font-stretch: 66%; font-size: clamp(3rem, 7vw, 5.6rem); line-height: 0.92; color: var(--y); }
+  .tool__out dl { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1.4rem; }
+  .tool__out dd { font-weight: 750; text-align: right; overflow-wrap: anywhere; }
+  .tool__code { display: block; font-family: ui-monospace, Consolas, monospace; font-size: 0.98rem; background: var(--ink2); padding: 0.9rem 1rem; overflow-wrap: anywhere; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 860px) { .tool { grid-template-columns: minmax(0, 1fr); } }
+</style>

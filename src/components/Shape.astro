@@ -1,0 +1,6 @@
+---
+import { SHAPES, type ShapeName } from "../lib/shapes";
+interface Props { name: ShapeName; class?: string; fill?: string }
+const { name, class: cls, fill = "currentColor" } = Astro.props;
+---
+<svg class={cls} viewBox="-55 -55 110 110" aria-hidden="true"><path d={SHAPES[name]} fill={fill} fill-rule="evenodd" /></svg>

@@ -1,109 +1,88 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Icon from "../components/Icon.astro";
-import PageHead from "../components/PageHead.astro";
-import SectionHead from "../components/SectionHead.astro";
+import Btn from "../components/Btn.astro";
+import ClipLab from "../components/ClipLab.astro";
+import VideoCard from "../components/VideoCard.astro";
+import { getVideos } from "../lib/content";
 import { settings } from "../lib/site";
-
 const a = settings.auraclip;
-const steps = [
-  { n: "1", title: "Import", text: "Paste a YouTube or Twitch link, or drop in an MP4, MKV or MOV file of your GTA 6 stream." },
-  { n: "2", title: "Find the moments", text: "Speech, laughter, audio spikes, scene cuts and Twitch chat are scored on one timeline, so the best moments float to the top." },
-  { n: "3", title: "Edit automatically", text: "Smart vertical crop, word-by-word captions, your logo or Kick name, filters and music." },
-  { n: "4", title: "Approve and post", text: "Review the captions, then press Post to TikTok, YouTube Shorts or X. Nothing goes live until you say so." },
+const vids = (await getVideos()).filter((v) => /auraclip/i.test(`${v.data.title} ${v.data.note ?? ""}`)).reverse();
+const faq = [
+  ["Are my videos uploaded anywhere?", "No. Analysis and rendering run on your own PC. Only the clips you choose to post leave it."],
+  ["Will it post without asking?", "Not unless you tell it to. By default you approve every post, in the app or with one tap on Telegram."],
+  ["What PC do I need?", "Windows 10 or 11 (64-bit), 8 GB of RAM and about 3 GB of free disk space. A graphics card makes it faster but isn't required. There's no Mac version yet."],
+  ["Do I need my own AI model?", "No, it ranks moments on its own. If you already run LM Studio or Hermes, it can use them for smarter scoring and captions."],
+  ["What can I feed it?", "A YouTube or Twitch link, or any MP4, MKV or MOV file, including Kick VODs and OBS recordings."],
 ];
-const trust = [
-  { icon: "shield", title: "Runs on your PC", text: "Analysis and rendering happen on your own computer, not on a server." },
-  { icon: "eye", title: "Nothing uploaded to us", text: "Your videos are never uploaded to us. Only the clips you choose to post leave your machine." },
-  { icon: "check", title: "You stay in control", text: "Every clip waits for your approval before it is posted anywhere." },
+const ld = [
+  { "@context": "https://schema.org", "@type": "SoftwareApplication", name: "AuraClip", operatingSystem: "Windows 10, Windows 11", applicationCategory: "MultimediaApplication", url: a.site, creator: { "@id": new URL("/#creator", Astro.site).toString() }, offers: { "@type": "Offer", price: a.price.replace(/\D/g, ""), priceCurrency: "USD" } },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, t]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: t } })) },
 ];
 ---
-
-<BaseLayout
-  title="AuraClip: clip GTA 6 streams locally"
-  description="AuraClip is my AI stream clipper for Windows. It finds the best moments, cuts captioned vertical clips, and runs on your own PC, so your footage isn't uploaded to us."
->
-  <PageHead
-    eyebrow="My clipping tool"
-    title="Clip GTA 6 fast."
-    accent="Keep it local."
-    lead="Launch week means hours of footage. AuraClip turns a long stream into captioned vertical clips for TikTok, Shorts and X, and the heavy work runs on your own PC."
-  >
-    <div class="btn-row">
-      <a class="btn btn--lg" href={a.trial} target="_blank" rel="noopener noreferrer" data-magnetic>
-        <Icon name="external" /> Free 7-day trial
-      </a>
-      <a class="btn btn--ghost btn--lg" href={a.site} target="_blank" rel="noopener noreferrer">Visit getauraclip.pages.dev</a>
-    </div>
-    <p class="faint small">Windows 10 or 11, 64-bit. No card or account for the trial. Mac version: not yet.</p>
-  </PageHead>
-
-  <section class="wrap section" style="padding-top: 0">
-    <div class="grid grid--3" data-reveal-group>
-      {
-        trust.map((t) => (
-          <div class="card glow-card">
-            <span class="card__icon"><Icon name={t.icon} size={22} /></span>
-            <h2 class="h3">{t.title}</h2>
-            <p class="muted">{t.text}</p>
+<BaseLayout title="AuraClip, the AI stream clipper" description={`AuraClip finds the best moments in your streams, crops, captions and posts them. Runs on your own Windows PC. ${a.trialDays} days free, then ${a.price}.`} jsonLd={ld}>
+  <section class="band c flat page-top">
+    <div class="wrap">
+      <div class="split top">
+        <h1 data-slice>Your best clip is already in the VOD</h1>
+        <div class="stack">
+          <p class="lead">AuraClip is the Windows app I built to find it. Drop in a recording and it scores every moment, crops to the action, adds word-by-word captions and gets clips ready for TikTok, Shorts and X.</p>
+          <div class="row">
+            <Btn href={a.trial} data-goal="trial">Download the free trial</Btn>
+            <Btn href={a.buy} tone="pk" data-goal="buy">Buy for {a.price}</Btn>
           </div>
-        ))
-      }
+          <p>{a.trialDays} days free with no card. Then {a.price} for {a.licenseDays} days on up to 2 PCs. It doesn't renew by itself.</p>
+        </div>
+      </div>
+      <div class="gap-top"><ClipLab /></div>
     </div>
   </section>
 
-  <section class="wrap section">
-    <SectionHead eyebrow="How it works" title="Stream in," accent="clips out" />
-    <ol class="steps" data-reveal-group>
-      {
-        steps.map((s) => (
-          <li class="step glow-card">
-            <span class="step__n display">{s.n}</span>
-            <h3 class="h3">{s.title}</h3>
-            <p class="muted">{s.text}</p>
-          </li>
-        ))
-      }
-    </ol>
+  <section class="band w">
+    <div class="wrap">
+      <h2 data-slice>What it does while you sleep</h2>
+      <ul class="feats gap-top">
+        <li data-rise><h3>Finds the moment</h3><p>Speech, laughter, audio spikes, scene cuts and chat are scored together, and each clip tells you why it was picked.</p></li>
+        <li data-rise><h3>Learns your taste</h3><p>Every clip you keep or bin teaches it. After 10 decisions it starts leaning towards what you'd choose.</p></li>
+        <li data-rise><h3>Edits for the feed</h3><p>Vertical, square or wide crops that follow the action, with captions, your branding and your music.</p></li>
+        <li data-rise><h3>Asks before posting</h3><p>Finished clips land on your phone as a Telegram card. One tap posts to TikTok, YouTube Shorts and X.</p></li>
+        <li data-rise><h3>Stays on your PC</h3><p>No upload queue and no credits. Your footage is processed where it already lives.</p></li>
+        <li data-rise><h3>Talks to AI agents</h3><p>It connects over MCP, so Claude Code, Codex, Hermes or OpenClaw can make clips for you when you ask.</p></li>
+      </ul>
+    </div>
   </section>
 
-  <section class="wrap section">
-    <div class="buy glow-card glow-card--static" data-reveal>
-      <div>
-        <p class="eyebrow">Try it, then decide</p>
-        <h2 class="h2">Start with the <span class="grad-text">free trial</span></h2>
-        <p class="muted">
-          The trial has every feature for 7 days. The 2-Month License is one payment for 60 days on up to 2 PCs, with free
-          updates while it's active. The price is shown in your currency at checkout.
-        </p>
+  {vids.length > 0 && (
+    <section class="band">
+      <div class="wrap">
+        <h2 data-slice>See it work, start to finish</h2>
+        <div class="grid3 gap-top">{vids.map((v) => <VideoCard video={v} />)}</div>
       </div>
-      <div class="btn-row">
-        <a class="btn btn--lg" href={a.trial} target="_blank" rel="noopener noreferrer">Download free trial</a>
-        <a class="btn btn--ghost btn--lg" href={a.buy} target="_blank" rel="noopener noreferrer">Buy a license</a>
+    </section>
+  )}
+
+  <section class="band k">
+    <div class="wrap split top">
+      <h2 data-slice>Fair questions</h2>
+      <div class="faq">{faq.map(([q, t]) => <details><summary>{q}</summary><p>{t}</p></details>)}</div>
+    </div>
+  </section>
+
+  <section class="band p">
+    <div class="wrap split">
+      <h2 data-slice>Feed it one stream and see</h2>
+      <div class="stack">
+        <div class="row"><Btn href={a.trial}>Download the free trial</Btn><Btn href={a.site} tone="wh">Full AuraClip site</Btn></div>
+        <p>AuraClip is my own product, so of course I recommend it. Checkout is handled by Gumroad. Help: <a class="tlink" href={`mailto:${a.support}`}>{a.support}</a></p>
+        <p class="small">AuraClip isn't affiliated with Kick, Twitch, TikTok, YouTube, X or Telegram.</p>
       </div>
     </div>
-    <p class="notice" data-reveal>
-      <Icon name="info" />
-      <span>
-        AuraClip is my own tool, so this is a promotion. The details above come from the AuraClip site; check it for current
-        requirements and pricing. Questions: <a href={`mailto:${a.support}`}>{a.support}</a>. Not affiliated with Rockstar
-        Games, Kick, Twitch, TikTok, YouTube or X.
-      </span>
-    </p>
   </section>
 </BaseLayout>
-
 <style>
-  .small { font-size: 0.85rem; }
-  .card { padding: 1.5rem; display: grid; gap: 0.6rem; align-content: start; }
-  .card__icon {
-    display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px;
-    background: rgba(34, 228, 217, 0.12); color: var(--teal); box-shadow: 0 0 0 1px rgba(34, 228, 217, 0.35);
-  }
-  .steps { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; }
-  .step { padding: 1.4rem; display: grid; gap: 0.5rem; align-content: start; }
-  .step__n { font-size: 2.6rem; line-height: 1; background: var(--grad-sunset); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .buy { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: center; padding: clamp(1.6rem, 4vw, 2.75rem); margin-bottom: 1.25rem; }
-  .buy > div:first-child { display: grid; gap: 0.8rem; }
-  @media (max-width: 820px) { .buy { grid-template-columns: 1fr; } }
+  .feats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 2.4rem clamp(1.5rem, 4vw, 3.5rem); }
+  .feats h3 { font-size: 2rem; margin-bottom: 0.4rem; }
+  .faq details { border-top: 3px solid var(--ink2); padding: 1rem 0; }
+  .faq summary { font-weight: 750; font-size: 1.2rem; cursor: pointer; min-height: 32px; }
+  .faq summary::marker { color: var(--y); }
+  .faq p { margin-top: 0.7rem; max-width: 36em; }
 </style>

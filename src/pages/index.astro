@@ -1,333 +1,132 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Hero from "../components/Hero.astro";
-import Icon from "../components/Icon.astro";
-import AuraClipPromo from "../components/AuraClipPromo.astro";
-import JoinCTA from "../components/JoinCTA.astro";
+import Btn from "../components/Btn.astro";
+import ClipLab from "../components/ClipLab.astro";
+import Follow from "../components/Follow.astro";
 import KickPlayer from "../components/KickPlayer.astro";
-import LiveBadge from "../components/LiveBadge.astro";
+import Mascot from "../components/Mascot.astro";
 import PostCard from "../components/PostCard.astro";
 import Schedule from "../components/Schedule.astro";
-import SectionHead from "../components/SectionHead.astro";
-import StatusPill from "../components/StatusPill.astro";
+import ToolList from "../components/ToolList.astro";
 import VideoCard from "../components/VideoCard.astro";
-import seriesS from "../data/series-s.json";
-import { getAllPosts, getPosts, getVideos } from "../lib/content";
-import { SOCIALS, settings } from "../lib/site";
+import Wordmark from "../components/Wordmark.astro";
+import { getAllPosts, getVideos } from "../lib/content";
+import { STATS, formatNumber, settings } from "../lib/site";
 
-const news = (await getPosts("news")).slice(0, 6);
-const howTo = await getAllPosts(["guides", "tips"]);
-const guides = [...howTo.filter((p) => p.data.featured), ...howTo.filter((p) => !p.data.featured)].slice(0, 3);
-const blog = (await getPosts("blog")).slice(0, 1);
-const videos = (await getVideos()).slice(0, 3);
-const trackerRows = seriesS.rows.slice(0, 3);
-const contentLinks = SOCIALS.filter((s) => ["youtube", "tiktok", "kick"].includes(s.key));
+const videos = await getVideos();
+const top = videos.find((v) => v.data.featured) ?? videos[0];
+const rest = videos.filter((v) => v !== top).slice(0, 3);
+const posts = (await getAllPosts(["guides", "blog"])).slice(0, 3);
+const a = settings.auraclip;
 ---
-
-<BaseLayout bodyClass="home">
-  <Hero />
-
-  <section class="section wrap live-strip" id="home-start">
-    <div class="live-strip__player" data-reveal>
-      <KickPlayer />
-    </div>
-    <div class="live-strip__info" data-reveal style="--reveal-delay: 120ms">
-      <p class="eyebrow">Live on Kick</p>
-      <h2 class="h2">Streaming the road to <span class="grad-text">Leonida</span></h2>
-      <p class="lead">
-        News reactions, Series S setup tests and launch-week marathons. Follow on Kick so you get pinged the second the stream goes live.
-      </p>
-      <p class="live-strip__now" data-live-show hidden>
-        <span class="pill pill--pink"><span class="pill__dot"></span>On air</span> <span data-live-title></span>
-      </p>
-      <Schedule />
-      <div class="btn-row">
-        <LiveBadge size="lg" />
-        <a class="btn btn--ghost btn--lg" href="/gta-6-live/">Launch week &amp; FAQ <Icon name="arrow" /></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section wrap">
-    <SectionHead eyebrow="News desk" title="Latest" accent="intel" lead="Every story summarized and labeled: verified or rumor. Links go to the original source." href="/news/" linkLabel="All news" />
-    <div class="grid grid--3" data-reveal-group>
-      {news.map((post) => <PostCard post={post} />)}
-    </div>
-  </section>
-
-  <section class="section wrap">
-    <SectionHead eyebrow="Guides & Tips" title="Play it" accent="smarter" lead="Setup guides, settings and quick tips for console players." href="/guides/" linkLabel="All guides" />
-    <div class="grid grid--3" data-reveal-group>
-      {guides.map((post) => <PostCard post={post} />)}
-    </div>
-  </section>
-
-  <section class="section wrap">
-    <div class="tracker glow-card glow-card--static" data-reveal>
-      <div class="tracker__text">
-        <p class="eyebrow">Series S tracker</p>
-        <h2 class="h2">Will it run on <span class="grad-text--ocean">Series S?</span></h2>
-        <p class="lead">
-          Resolution, frame rate, install size and load times, tracked row by row and labeled until we test it ourselves on launch day.
-        </p>
-        <a class="btn btn--lg" href="/series-s/" data-magnetic>Open the tracker <Icon name="chart" /></a>
-      </div>
-      <div class="tracker__table" role="table" aria-label="Series S performance preview">
-        <div class="tracker__row tracker__row--head" role="row">
-          <span role="columnheader">Metric</span><span role="columnheader">PS5 / XSX</span><span role="columnheader">Series S</span><span role="columnheader">Status</span>
+<BaseLayout>
+  <section class="hero" data-hero>
+    <canvas data-pattern aria-hidden="true"></canvas>
+    <div class="hero__in wrap">
+      <div class="hero__copy">
+        <h1><Wordmark /><span class="sr">: live streams, gaming and AI tools</span></h1>
+        <p class="lead">I stream games, write code, and build AI tools that turn long streams into clips worth posting.</p>
+        <div class="row">
+          <Btn href={settings.socials.kick} icon="kick" data-live-badge><span data-live-label>Watch on Kick</span></Btn>
+          <Btn href="/auraclip/" tone="pk">Get AuraClip</Btn>
         </div>
-        {
-          trackerRows.map((row) => (
-            <div class="tracker__row" role="row">
-              <span role="cell" class="tracker__metric">{row.metric}</span>
-              <span role="cell">{row.seriesX}</span>
-              <span role="cell" class="tracker__s">{row.seriesS}</span>
-              <span role="cell">
-                <StatusPill status={row.status as "verified" | "rumor" | "unconfirmed" | "tested"} />
-              </span>
-            </div>
-          ))
-        }
       </div>
+      <Mascot class="hero__face" eager />
+    </div>
+    <p class="hero__hint" aria-hidden="true"><span data-cuts>Swipe fast. Everything slices.</span> <a href="/arcade/" tabindex="-1">Play for score</a></p>
+  </section>
+
+  <section class="band k">
+    <div class="wrap split wide-r">
+      <div class="stack">
+        <h2 data-slice>Live on Kick</h2>
+        <Schedule />
+        <div class="row">
+          <Btn href={settings.socials.kick} tone="yl" icon="kick">Follow {settings.kickSlug}</Btn>
+          <a class="tlink" href="/live/">Open stream and chat</a>
+        </div>
+      </div>
+      <div data-rise><KickPlayer /></div>
     </div>
   </section>
 
-  <section class="section wrap">
-    <SectionHead eyebrow="Watch" title="Clips &" accent="videos" lead="Highlights, shorts and full guides on YouTube, TikTok and Kick." href="/videos/" linkLabel="All videos" />
-    {
-      videos.length ? (
-        <div class="grid grid--3" data-reveal-group>
-          {videos.map((v) => (
-            <VideoCard video={v} />
-          ))}
+  <section class="band c">
+    <div class="wrap">
+      <div class="split top">
+        <h2 data-slice>Hours of stream in. Clips out.</h2>
+        <div class="stack">
+          <p class="lead">I built AuraClip because the best ten seconds of a stream are always buried in hour three. It listens, watches, scores every moment and cuts the good ones for you, on your own PC.</p>
+          <div class="row">
+            <Btn href={a.trial}>Free for {a.trialDays} days, no card</Btn>
+            <a class="tlink" href="/auraclip/">See what it does</a>
+          </div>
         </div>
-      ) : (
-        <div class="grid grid--3" data-reveal-group>
-          {contentLinks.map((s) => (
-            <a class="channel glow-card" href={s.href} target="_blank" rel="noopener noreferrer">
-              <span class={`channel__icon channel__icon--${s.key}`}>
-                <Icon name={s.key} size={26} />
-              </span>
-              <span class="channel__name display">{s.label}</span>
-              <span class="channel__handle mono">{s.handle}</span>
-              <span class="link-arrow">
-                Subscribe <Icon name="arrow" size={16} />
-              </span>
-            </a>
-          ))}
-        </div>
-      )
-    }
-  </section>
-
-  <section class="section wrap follow" id="follow" data-reveal>
-    <div class="follow__head">
-      <p class="eyebrow">New here?</p>
-      <h2 class="h2">Follow in <span class="grad-text">3 steps</span></h2>
-      <p class="lead">Each button shows the exact handle, so you can check you're on the real account.</p>
+      </div>
+      <div class="gap-top"><ClipLab /></div>
     </div>
-    <ol class="follow__steps" data-reveal-group>
-      <li class="follow__step glow-card">
-        <span class="follow__num display">1</span>
-        <h3 class="h3">Follow on Kick</h3>
-        <p class="muted">Get the go-live ping the second a stream starts.</p>
-        <a class="btn btn--kick btn--sm" href={settings.socials.kick} target="_blank" rel="noopener noreferrer" data-magnetic>
-          <Icon name="kick" size={16} /> kick.com/{settings.kickSlug}
-        </a>
-      </li>
-      <li class="follow__step glow-card">
-        <span class="follow__num display">2</span>
-        <h3 class="h3">Join the Discord</h3>
-        <p class="muted">LFG for co-op, the rumor check, clips and spoiler-safe launch chat.</p>
-        <a class="btn btn--ghost btn--sm" href={settings.socials.discord} target="_blank" rel="noopener noreferrer" data-magnetic>
-          <Icon name="discord" size={16} /> Join the server
-        </a>
-      </li>
-      <li class="follow__step glow-card">
-        <span class="follow__num display">3</span>
-        <h3 class="h3">Turn on Telegram alerts</h3>
-        <p class="muted">One post per story, straight to your phone. The fastest way to hear the news.</p>
-        <a class="btn btn--ghost btn--sm" href={settings.socials.telegram} target="_blank" rel="noopener noreferrer" data-magnetic>
-          <Icon name="telegram" size={16} /> Get news alerts
-        </a>
-      </li>
-    </ol>
   </section>
 
-  <section class="section wrap">
-    <AuraClipPromo />
+  {top && (
+    <section class="band">
+      <div class="wrap">
+        <div class="split wide-r">
+          <div class="stack">
+            <h2 data-slice>Watch something</h2>
+            <p class="lead">Tutorials, gaming news in under a minute, and full streams.</p>
+            <Btn href="/videos/">All videos</Btn>
+          </div>
+          <VideoCard video={top} big />
+        </div>
+        <div class="grid3 gap-top">{rest.map((v) => <VideoCard video={v} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="band w">
+    <div class="wrap">
+      <h2 data-slice>Free tools for streamers</h2>
+      <div class="gap-top"><ToolList /></div>
+      {posts.length > 0 && <div class="grid3 gap-top">{posts.map((p) => <PostCard post={p} />)}</div>}
+      <p class="gap-top"><a class="tlink" href="/guides/">All guides</a></p>
+    </div>
   </section>
 
-  <div class="section wrap">
-    <JoinCTA />
-  </div>
+  <section class="band p">
+    <div class="wrap split">
+      <div class="stack">
+        <h2 data-slice>Put your brand in the stream</h2>
+        <p class="lead">Games, gear, software and AI products. Tell me what you're launching and I'll send back an honest idea of what fits.</p>
+        <Btn href="/work-with-me/">Work with me</Btn>
+      </div>
+      <dl class="nums">
+        {STATS.slice(0, 4).map((s) => <div data-rise><dt>{s.label}</dt><dd class="display" data-count={s.value}>{formatNumber(s.value)}</dd></div>)}
+      </dl>
+    </div>
+  </section>
 
-  <section class="section wrap">
-    <div class="duo" data-reveal-group>
-      <a class="duo__card glow-card" href="/setup/">
-        <span class="duo__icon"><Icon name="monitor" size={26} /></span>
-        <p class="eyebrow">Streaming setup</p>
-        <h2 class="h3">The gear behind the stream</h2>
-        <p class="muted">Series S, capture card, OBS and the RTX 5060 Ti that does the encoding. Everything I use, with links.</p>
-        <span class="link-arrow">See the setup <Icon name="arrow" size={16} /></span>
-      </a>
-      <a class="duo__card glow-card" href="/support/">
-        <span class="duo__icon"><Icon name="gift" size={26} /></span>
-        <p class="eyebrow">Support the channel</p>
-        <h2 class="h3">Keep the streams going</h2>
-        <p class="muted">Sub on Kick, tip via PayPal or Solana, or sponsor a stream. Every bit goes back into better content.</p>
-        <span class="link-arrow">Ways to support <Icon name="arrow" size={16} /></span>
-      </a>
-      {
-        blog[0] && (
-          <a class="duo__card glow-card" href={`/blog/${blog[0].id}/`}>
-            <span class="duo__icon"><Icon name="spark" size={26} /></span>
-            <p class="eyebrow">From the blog</p>
-            <h2 class="h3">{blog[0].data.title}</h2>
-            <p class="muted">{blog[0].data.description}</p>
-            <span class="link-arrow">Read it <Icon name="arrow" size={16} /></span>
-          </a>
-        )
-      }
+  <section class="band k">
+    <div class="wrap">
+      <h2 data-slice>Pick your slice</h2>
+      <div class="gap-top" data-rise><Follow /></div>
     </div>
   </section>
 </BaseLayout>
-
 <style>
-  .live-strip {
-    display: grid;
-    grid-template-columns: 1.35fr 1fr;
-    gap: clamp(1.5rem, 4vw, 3.5rem);
-    align-items: center;
-  }
-  .live-strip__info { display: grid; gap: 1.1rem; }
-  .live-strip__now { display: flex; align-items: center; gap: 0.6rem; color: var(--text); }
-
-  .tracker {
-    display: grid;
-    grid-template-columns: 1fr 1.15fr;
-    gap: clamp(1.5rem, 4vw, 3rem);
-    align-items: center;
-    padding: clamp(1.5rem, 4vw, 3rem);
-    background:
-      radial-gradient(70% 90% at 100% 100%, rgba(34, 228, 217, 0.14), transparent 60%),
-      radial-gradient(60% 80% at 0% 0%, rgba(123, 92, 255, 0.16), transparent 60%),
-      var(--panel);
-  }
-  .tracker__text { display: grid; gap: 1rem; justify-items: start; }
-  .tracker__table {
-    display: grid;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border);
-    overflow: hidden;
-    background: rgba(10, 6, 18, 0.55);
-  }
-  .tracker__row {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr 1fr auto;
-    gap: 0.75rem;
-    align-items: center;
-    padding: 0.85rem 1rem;
-    border-bottom: 1px solid var(--border);
-    font-size: 0.92rem;
-    color: var(--text-dim);
-    transition: background 0.3s;
-  }
-  .tracker__row:last-child { border-bottom: 0; }
-  .tracker__row:not(.tracker__row--head):hover { background: rgba(34, 228, 217, 0.06); }
-  .tracker__row--head {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--sun);
-  }
-  .tracker__metric { color: var(--text); font-weight: 500; }
-  .tracker__s { color: var(--teal); font-weight: 600; }
-
-  .channel {
-    display: grid;
-    gap: 0.5rem;
-    justify-items: start;
-    padding: 1.5rem;
-    text-decoration: none;
-    color: inherit;
-  }
-  .channel__icon {
-    display: grid;
-    place-items: center;
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
-    background: rgba(255, 45, 135, 0.14);
-    color: var(--pink-hot);
-    transition: all 0.4s var(--ease);
-  }
-  .channel__icon--kick { background: rgba(83, 252, 24, 0.12); color: var(--kick); }
-  .channel__icon--tiktok { background: rgba(34, 228, 217, 0.12); color: var(--teal); }
-  .channel:hover .channel__icon { transform: rotate(-8deg) scale(1.08); box-shadow: 0 0 30px currentColor; }
-  .channel__name { font-size: 1.8rem; margin-top: 0.5rem; }
-  .channel__handle { font-size: 0.8rem; color: var(--text-faint); }
-
-  .duo {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-    gap: clamp(1rem, 2.4vw, 1.5rem);
-  }
-  .duo__card {
-    display: grid;
-    gap: 0.7rem;
-    align-content: start;
-    padding: clamp(1.4rem, 3vw, 2rem);
-    text-decoration: none;
-    color: inherit;
-  }
-  .duo__icon {
-    display: grid;
-    place-items: center;
-    width: 54px;
-    height: 54px;
-    border-radius: 16px;
-    background: var(--grad-sunset);
-    color: #fff;
-    box-shadow: 0 10px 30px -10px var(--glow-pink);
-    margin-bottom: 0.4rem;
-    transition: transform 0.5s var(--ease-spring);
-  }
-  .duo__card:hover .duo__icon { transform: rotate(-8deg) scale(1.08); }
-  .duo__card .link-arrow { margin-top: 0.4rem; }
-
-  .follow__head { display: grid; gap: 0.75rem; margin-bottom: clamp(1.75rem, 4vw, 2.5rem); }
-  .follow__steps {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: clamp(1rem, 2.4vw, 1.5rem);
-  }
-  .follow__step {
-    display: grid;
-    align-content: start;
-    justify-items: start;
-    gap: 0.6rem;
-    padding: clamp(1.4rem, 3vw, 1.9rem);
-  }
-  .follow__num {
-    font-size: 2.6rem;
-    line-height: 1;
-    background: var(--grad-sunset);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 0 14px rgba(255, 45, 135, 0.35));
-  }
-  .follow__step .btn { margin-top: 0.4rem; max-width: 100%; }
-
-  @media (max-width: 920px) {
-    .live-strip, .tracker { grid-template-columns: 1fr; }
-    .follow__steps { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 560px) {
-    .tracker__row { grid-template-columns: 1fr auto auto; }
-    .tracker__row > :nth-child(2) { display: none; }
+  .hero { position: relative; min-height: min(100svh, 940px); padding: 100px var(--gut) 90px; display: grid; align-items: center; overflow: clip; touch-action: pan-y; user-select: none; }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero__in { position: relative; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); gap: clamp(1rem, 3vw, 3rem); align-items: center; }
+  .hero__copy { display: grid; gap: 1.6rem; }
+  .hero__copy h1 { margin: 0 -1% 0 -2%; }
+  .hero__copy .lead { font-weight: 600; font-size: clamp(1.15rem, 1.7vw, 1.45rem); max-width: 27em; }
+  .hero__in > :global(.hero__face) { width: 112%; margin-right: -12%; }
+  .hero__hint { position: absolute; left: var(--gut); right: var(--gut); bottom: 58px; max-width: var(--max); margin: auto; font-weight: 700; }
+  .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 1.5rem; }
+  .nums div { display: grid; }
+  .nums dt { order: 2; font-weight: 700; }
+  .nums dd { font-size: clamp(3.4rem, 8vw, 6.6rem); }
+  @media (max-width: 860px) {
+    .hero { padding-top: 88px; min-height: 0; padding-bottom: 110px; }
+    .hero__in { grid-template-columns: minmax(0, 1fr); }
+    .hero__in > :global(.hero__face) { grid-row: 1; width: min(92%, 440px); margin: 0 auto -1rem; }
   }
 </style>

@@ -12,8 +12,10 @@ function apply(status: LiveStatus) {
   const live = Boolean(status.configured && status.live);
   document.querySelectorAll<HTMLElement>("[data-live-badge]").forEach((badge) => {
     badge.classList.toggle("is-live", live);
-    const label = badge.querySelector("[data-live-label]");
-    if (label) label.textContent = live ? "Live now" : "Watch on Kick";
+    badge.querySelectorAll<HTMLElement>("[data-live-label]").forEach((label) => {
+      label.dataset.idle ??= label.textContent || "Watch on Kick";
+      label.textContent = live ? "Live now" : label.dataset.idle;
+    });
     const viewers = badge.querySelector<HTMLElement>("[data-live-viewers]");
     if (viewers) {
       const show = live && typeof status.viewers === "number";

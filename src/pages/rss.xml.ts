@@ -6,7 +6,7 @@ import { SITE_DESCRIPTION, SITE_NAME } from "../lib/site";
 export async function GET(context: APIContext) {
   const posts = await getAllPosts();
   return rss({
-    title: `${SITE_NAME}: GTA 6 news, guides & tips`,
+    title: `${SITE_NAME}: streaming, gaming and AI`,
     description: SITE_DESCRIPTION,
     site: context.site!,
     items: posts.map((post) => ({

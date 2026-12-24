@@ -1,0 +1,18 @@
+---
+import { settings } from "../lib/site";
+import Btn from "./Btn.astro";
+const a = settings.auraclip;
+---
+<aside class="strip" data-rise>
+  <img src="/brand/mascot-full.svg" alt="" width="150" height="136" loading="lazy" />
+  <div>
+    <h3>Got hours of footage?</h3>
+    <p>AuraClip is my own Windows app. It finds the good moments, crops them, adds captions, and posts the ones you approve.</p>
+  </div>
+  <Btn href="/auraclip/" tone="pk">Try it free for {a.trialDays} days</Btn>
+</aside>
+<style>
+  .strip { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.2rem 2rem; align-items: center; background: var(--ink); color: var(--w); padding: 1.6rem 2rem; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%); }
+  .strip h3 { margin-bottom: 0.3rem; }
+  @media (max-width: 800px) { .strip { grid-template-columns: minmax(0, 1fr); } .strip img { width: 110px; height: auto; } }
+</style>

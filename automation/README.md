@@ -57,7 +57,7 @@ Everything runs on your PC. The PC only needs to be on when you want new drafts 
    - Forward any post from the channel to Scout.
    - Run `python automation/scout.py ids` and copy the `chat id` starting with `-100` into `TELEGRAM_CHANNEL_ID`.
 9. **Test the buttons without publishing:** `python automation/scout.py test-card`, then press **Publish** on the card. The test draft lands in `automation/state/dry-run/` and never reaches git or the site.
-10. **Add your feeds** to `sources.json`. Set `"official": true` only for newsroom feeds run by Rockstar, Take-Two, PlayStation or Xbox.
+10. **Add your feeds** to `sources.json`. Set `"official": true` only for newsroom feeds run by the companies themselves, such as PlayStation, Xbox, Kick or OpenAI.
 
 ## Running it
 
@@ -85,7 +85,7 @@ Set news to run at 08:00, 12:00, 16:00 and 20:00. Turn on "Run task as soon as p
 | `NEWS_MAX_PER_RUN` | 3 | Drafts per drafting run, so approvals stay manageable |
 | `FUN_POST_INTERVAL_HOURS` | 6 | Minimum gap between approved fun posts |
 | `draft_fun.py --count` | 4 | Fun items per batch |
-| `draft_fun.py --theme "…"` | GTA fan fun | What the fun items are about |
+| `draft_fun.py --theme "…"` | Games, setups, streaming and AI | What the fun items are about |
 
 ## Known limits
 

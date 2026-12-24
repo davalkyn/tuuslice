@@ -1,0 +1,96 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Btn from "../components/Btn.astro";
+import Icon from "../components/Icon.astro";
+import { STATS, formatDate, formatNumber, settings } from "../lib/site";
+const offers = [
+  ["Sponsored stream", "Your game, gear or app played or used live on Kick, with your link in chat and on this site."],
+  ["Short-form video", "One idea cut for TikTok, YouTube Shorts and X, posted from my accounts."],
+  ["Product walkthrough", "A straight tutorial of your software or AI tool, in the style of my AuraClip series."],
+  ["Something else", "Bundles, giveaways, affiliate deals or an idea nobody has tried. Pitch it."],
+];
+---
+<BaseLayout title="Work with me" description="Sponsor a stream, short-form video or product walkthrough with tuuslice. Gaming, streaming gear, software and AI tools. See the audience numbers and send a brief.">
+  <section class="band p flat page-top">
+    <div class="wrap">
+      <div class="split top">
+        <h1 data-slice>Let's make something people finish watching</h1>
+        <div class="stack">
+          <p class="lead">I stream games, write code and shipped my own AI app. If your product is for gamers, creators or people who like clever tools, we'll probably get on.</p>
+          <Btn href="#brief">Send a brief</Btn>
+        </div>
+      </div>
+      <dl class="kit gap-top">
+        {STATS.map((s) => <div data-rise><dt>{s.label}</dt><dd class="display">{formatNumber(s.value)}</dd></div>)}
+      </dl>
+      <p class="small">Public counts, checked {formatDate(new Date(settings.stats.checked))}. Ask and I'll send current screenshots.</p>
+    </div>
+  </section>
+  <section class="band w">
+    <div class="wrap split top">
+      <h2 data-slice>Ways to work together</h2>
+      <dl class="offers">{offers.map(([t, d]) => <div data-rise><dt class="display">{t}</dt><dd>{d}</dd></div>)}</dl>
+    </div>
+  </section>
+  <section class="band" id="brief">
+    <div class="wrap split top">
+      <div class="stack">
+        <h2 data-slice>Write the brief</h2>
+        <p class="lead">This builds an email you can check before sending. Nothing is stored on this site.</p>
+        <p><strong>House rules.</strong> Sponsored work is always labelled. I say what I actually think. If something isn't a fit for my audience, I'll tell you before you pay for it.</p>
+        <p>Rather write it yourself? <a class="tlink" href={`mailto:${settings.businessEmail}`}>{settings.businessEmail}</a></p>
+      </div>
+      <form class="stack brief" data-brief={settings.businessEmail}>
+        <fieldset><legend>What are you after?</legend>
+          <div class="choices">{offers.map(([t], i) => <label><input type="radio" name="type" value={t} checked={i === 0} /><span>{t}</span></label>)}</div>
+        </fieldset>
+        <label class="field"><span>Brand or product</span><input id="b-brand" name="brand" required autocomplete="organization" /></label>
+        <label class="field"><span>Link</span><input id="b-link" name="link" inputmode="url" placeholder="https://" /></label>
+        <label class="field"><span>Budget <small>(a rough range saves us both a week)</small></span><input id="b-budget" name="budget" /></label>
+        <label class="field"><span>When, and what does good look like?</span><textarea id="b-notes" name="notes"></textarea></label>
+        <div class="row">
+          <Btn type="submit" icon="mail">Open in email</Btn>
+          <Btn tone="wh" data-brief-copy><span data-label>Copy instead</span></Btn>
+        </div>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .kit { display: flex; flex-wrap: wrap; gap: 1.6rem clamp(2rem, 5vw, 4.5rem); margin-bottom: 1.6rem; }
+  .kit div { display: grid; }
+  .kit dt { order: 2; font-weight: 700; }
+  .kit dd { font-size: clamp(3rem, 6.5vw, 5.4rem); }
+  .kit div:first-child dd { font-size: clamp(4.4rem, 11vw, 9.5rem); }
+  .kit div { align-content: end; }
+  .offers { display: grid; gap: 1.5rem; }
+  .offers dt { font-size: clamp(1.8rem, 3.4vw, 2.7rem); }
+  .offers dd { margin-top: 0.35rem; max-width: 34em; }
+  .brief { justify-items: stretch; }
+  fieldset { border: 0; padding: 0; }
+  legend { font-weight: 700; margin-bottom: 0.6rem; padding: 0; }
+</style>
+<script>
+  import { copyText } from "../scripts/widgets";
+  const form = document.querySelector<HTMLFormElement>("[data-brief]");
+  if (form) {
+    const build = () => {
+      const f = new FormData(form);
+      const v = (k: string) => String(f.get(k) || "").trim();
+      const lines = [`Type: ${v("type")}`, `Brand: ${v("brand")}`, v("link") && `Link: ${v("link")}`, v("budget") && `Budget: ${v("budget")}`, v("notes") && `\n${v("notes")}`].filter(Boolean);
+      return { subject: `${v("type")}: ${v("brand")}`, body: lines.join("\n") };
+    };
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const { subject, body } = build();
+      location.href = `mailto:${form.dataset.brief}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+    form.querySelector<HTMLElement>("[data-brief-copy]")!.addEventListener("click", async (e) => {
+      if (!form.reportValidity()) return;
+      const { subject, body } = build();
+      const btn = e.currentTarget as HTMLElement;
+      await copyText(`To: ${form.dataset.brief}\nSubject: ${subject}\n\n${body}`);
+      btn.querySelectorAll<HTMLElement>("[data-label]").forEach((l) => { l.textContent = "Copied"; setTimeout(() => (l.textContent = "Copy instead"), 1600); });
+    });
+  }
+</script>

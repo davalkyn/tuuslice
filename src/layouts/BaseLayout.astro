@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import font from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import { SITE_DESCRIPTION, SITE_NAME, settings } from "../lib/site";
@@ -39,7 +40,7 @@ const fullTitle = title
   ? title.length > 55
     ? title
     : `${title} · ${SITE_NAME}`
-  : `${SITE_NAME} (2slice): GTA 6 news, guides & live streams`;
+  : `${SITE_NAME} (2slice): live streams, gaming and AI tools`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
 
@@ -66,9 +67,9 @@ const ldBlocks = [
         alternateName: settings.seo.aliases,
         url: home,
         image: new URL("/apple-touch-icon.png", Astro.site).toString(),
-        description: "GTA 6 streamer and creator. Live on Kick as 2slice, with news, guides and clips on YouTube and TikTok.",
+        description: "Streamer and coder. Live on Kick as 2slice, with clips on TikTok and YouTube. Maker of AuraClip, an AI stream clipper for Windows.",
         sameAs: Object.values(settings.socials),
-        knowsAbout: ["Grand Theft Auto VI", "GTA 6", "Live streaming", "Kick"],
+        knowsAbout: ["Live streaming", "Video games", "AI tools for creators", "Video clipping", "Software development"],
       },
     ],
   },
@@ -89,8 +90,8 @@ const ldBlocks = [
     {settings.seo.googleSiteVerification && <meta name="google-site-verification" content={settings.seo.googleSiteVerification} />}
     {settings.seo.bingSiteVerification && <meta name="msvalidate.01" content={settings.seo.bingSiteVerification} />}
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#0a0612" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#ffd640" />
+    <meta name="color-scheme" content="light" />
 
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={title ?? fullTitle} />
@@ -111,17 +112,12 @@ const ldBlocks = [
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} RSS`} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-    />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
 
     <script is:inline>
       document.documentElement.classList.replace("no-js", "js");
@@ -154,25 +150,13 @@ const ldBlocks = [
   <body class={bodyClass}>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <div class="ambient" aria-hidden="true">
-      <span class="ambient__glow ambient__glow--a"></span>
-      <span class="ambient__glow ambient__glow--b"></span>
-      <span class="ambient__glow ambient__glow--c"></span>
-    </div>
-    <canvas id="bg-canvas" aria-hidden="true"></canvas>
-    <div class="grain" aria-hidden="true"></div>
-
     <Nav />
 
-    <main id="main" class="page">
+    <main id="main" >
       <slot />
     </main>
 
     <Footer />
-
-    <canvas id="fx-canvas" aria-hidden="true"></canvas>
-    <div id="cursor-ring" aria-hidden="true"></div>
-    <div id="cursor-dot" aria-hidden="true"></div>
 
     <script>
       import "../scripts/main";

@@ -22,7 +22,7 @@ const base = z.object({
   draft: flag,
 });
 
-const platforms = list(z.enum(["ps5", "xbox-series-x", "xbox-series-s", "pc"]));
+const platforms = list(z.enum(["ps5", "xbox", "switch", "pc"]));
 
 const news = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/news" }),
@@ -42,11 +42,6 @@ const guides = defineCollection({
   schema: guideSchema,
 });
 
-const tips = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/tips" }),
-  schema: guideSchema,
-});
-
 const blog = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/blog" }),
   schema: base,
@@ -58,10 +53,11 @@ const videos = defineCollection({
     title: z.string(),
     platform: z.enum(["youtube", "tiktok", "kick"]),
     url: z.string(),
+    note: optionalText,
     pubDate: z.coerce.date(),
     featured: flag,
     draft: flag,
   }),
 });
 
-export const collections = { news, guides, tips, blog, videos };
+export const collections = { news, guides, blog, videos };

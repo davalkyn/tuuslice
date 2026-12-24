@@ -27,11 +27,11 @@ from common import (
 )
 
 DEFAULT_THEME = (
-    "GTA fan fun for a community channel: quick polls about favourite cities, cars, "
-    "characters and playstyles, plus light trivia about earlier GTA games. Keep it friendly and spoiler-free."
+    "Fun for a streamer's community channel: quick polls about games, setups, streaming habits "
+    "and AI tools, plus light gaming trivia. Keep it friendly and spoiler-free."
 )
 
-SYSTEM_PROMPT = """You write short, friendly posts for a GTA fan Telegram channel.
+SYSTEM_PROMPT = """You write short, friendly posts for a gaming streamer's Telegram channel.
 Rules:
 - Only use facts you are sure about. If you are not sure of a fact, leave it out.
 - Never reveal story details, endings or character deaths.

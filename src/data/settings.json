@@ -1,11 +1,10 @@
 {
   "brand": "tuuslice",
-  "tagline": "GTA 6 news, guides and live streams. Fan-made, built for the Leonida grind.",
-  "launchDate": "2026-11-19",
+  "tagline": "Two slices. No chill. Live gaming, AI tools and the code behind them.",
   "kickSlug": "2slice",
   "socials": {
     "kick": "https://kick.com/2slice",
-    "discord": "https://discord.com/invite/Kc2XUz2Rn",
+    "discord": "https://discord.gg/DpFBGzR6Pz",
     "telegram": "https://t.me/+6RiYfefXQ8Y1MjI0",
     "youtube": "https://www.youtube.com/@tuuslice",
     "tiktok": "https://www.tiktok.com/@tuuslice",
@@ -18,10 +17,12 @@
   },
   "businessEmail": "emailantonio@trustrade.co.za",
   "stats": {
-    "discordMembers": 0,
-    "telegramMembers": 0,
-    "kickFollowers": 0,
-    "youtubeSubscribers": 0,
+    "checked": "2026-12-24",
+    "tiktokFollowers": 4012,
+    "tiktokLikes": 87100,
+    "discordMembers": 235,
+    "youtubeSubscribers": 189,
+    "telegramMembers": 182,
     "monthlyVisitors": 0
   },
   "discordServerId": "",
@@ -31,7 +32,10 @@
     "site": "https://getauraclip.pages.dev/",
     "trial": "https://github.com/davalkyn/auraclip-releases/releases/latest",
     "buy": "https://auraclipz.gumroad.com/l/auraclip",
-    "support": "contact@irenew.co.za"
+    "support": "contact@irenew.co.za",
+    "trialDays": 3,
+    "price": "$29",
+    "licenseDays": 60
   },
   "seo": {
     "googleSiteVerification": "oM_rm7eJQx3oHzN57_xzqYy9rba6wo4FhqbbWjLEcK0",

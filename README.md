@@ -1,6 +1,6 @@
-# tuuslice: GTA 6 hub
+# tuuslice
 
-Fan-made GTA 6 community site: news, guides, tips and tricks, blog, videos, the Kick live stream and a Series S performance tracker. Built with [Astro](https://astro.build), edited with [Sveltia CMS](https://sveltiacms.app) at `/admin`, and served by Cloudflare Workers.
+The home of tuuslice (2slice on Kick): live streams, videos, free streamer tools, guides, AuraClip and brand work. Built with [Astro](https://astro.build), edited with [Sveltia CMS](https://sveltiacms.app) at `/admin`, and served by Cloudflare Workers.
 
 ## Posting (every day)
 
@@ -8,19 +8,18 @@ Fan-made GTA 6 community site: news, guides, tips and tricks, blog, videos, the 
    - Create the token at GitHub → Settings → Developer settings → **Fine-grained tokens**.
    - Repository access: only `davalkyn/tuuslice`.
    - Permissions: **Contents: Read and write**.
-2. Pick **News**, **Guides**, **Tips & Tricks**, **Blog** or **Videos** and click **New**.
+2. Pick **News**, **Guides**, **Blog** or **Videos** and click **New**.
 3. Write the post and hit **Publish**. That commits to `master`, and Cloudflare rebuilds the site in about 2 minutes.
 
 Tips:
 
-- **News:** write a short summary in your own words, add the source link, and set the status (verified / rumor / unconfirmed).
-- **Guides and tips:** pick gear items to add an affiliate box.
+- **News** (shown on the Blog page): write a short summary in your own words, add the source link, and set the status (verified / rumor / unconfirmed).
+- **Guides:** pick gear items to add an affiliate box.
 - **Videos:** paste a YouTube or TikTok link and it plays right on the site.
 - **Site data:**
   - **Settings & links:** Discord invite, socials, audience numbers for sponsors, optional AdSense / analytics IDs
   - **Stream schedule:** times are converted to each visitor's time zone
   - **Gear & affiliate links**
-  - **Series S tracker**
 
 ## Cloudflare settings (one time)
 
@@ -53,12 +52,13 @@ npm run preview   # build + run the Worker locally (wrangler dev)
 
 | Path | What |
 | --- | --- |
-| `src/content/{news,guides,tips,blog,videos}` | Posts (Markdown), edited via `/admin` |
-| `src/data/*.json` | Settings, schedule, gear, Series S tracker |
+| `src/content/{news,guides,blog,videos}` | Posts (Markdown), edited via `/admin` |
+| `src/data/*.json` | Settings, audience numbers, schedule, gear |
 | `src/content.config.ts` | Post schemas (keep in sync with `public/admin/config.yml`) |
 | `src/components`, `src/layouts`, `src/pages` | Site UI |
-| `src/scripts` | Animations, cursor, hover glow, countdown, live badge |
+| `src/scripts` | Slicing engine (`slicer.ts`), motion, schedule, live badge |
+| `src/lib/shapes.ts` | Banner pattern shapes, shared by canvas and SVG |
+| `public/brand` | Mascot and wordmark, traced from the original artwork |
+| `public/_redirects` | Old addresses that now point to new pages |
 | `worker/index.js` | `/api/live` (Kick live status) |
 | `public/admin` | CMS |
-
-Fan-made. Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.

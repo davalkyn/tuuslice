@@ -1,0 +1,66 @@
+---
+import ToolPage from "../../components/ToolPage.astro";
+import Btn from "../../components/Btn.astro";
+---
+<ToolPage title="Stream time converter" heading="Stream times" description="Free stream time zone converter with Discord timestamps. Enter one start time and get it in every major time zone, ready to paste." lead="Pick your start time once. Copy a post that's right for viewers everywhere.">
+  <div class="tool" data-times>
+    <div class="tool__form">
+      <div class="two">
+        <label class="field"><span>Date</span><input id="d" type="date" /></label>
+        <label class="field"><span>Start time</span><input id="t" type="time" value="20:00" /></label>
+      </div>
+      <label class="field"><span>Your time zone</span><select id="z"></select></label>
+      <label class="field"><span>What's the stream?</span><input id="n" value="Going live on Kick" maxlength="120" /></label>
+      <p>For Discord, use the timestamp. Everyone who reads it sees their own local time.</p>
+      <code class="tool__code light" id="disc"></code>
+      <div><Btn icon="discord" data-copy-from="#disc"><span data-label>Copy for Discord</span></Btn></div>
+    </div>
+    <div class="tool__out cut">
+      <p class="tool__big" id="rel"></p>
+      <pre class="tool__code" id="post"></pre>
+      <Btn tone="yl" icon="copy" data-copy-from="#post"><span data-label>Copy the post</span></Btn>
+    </div>
+  </div>
+  <Fragment slot="about">
+    <h2>Why start times go wrong</h2>
+    <p>"8 PM" means nothing to a viewer in another country, and clocks change on different dates in different places. This tool works out the offset for the exact date you pick, so it stays right through daylight saving changes.</p>
+    <h2>Discord timestamps</h2>
+    <p>The code that looks like <code>&lt;t:1767200400:F&gt;</code> turns into a full date in each reader's own time zone. The one ending in <code>:R</code> becomes a live countdown such as "in 3 hours".</p>
+  </Fragment>
+</ToolPage>
+<style>.light { background: var(--w) !important; } .tool__out pre { white-space: pre-wrap; margin: 0; line-height: 1.7; }</style>
+<script>
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const CITIES: [string, string][] = [["Los Angeles", "America/Los_Angeles"], ["New York", "America/New_York"], ["São Paulo", "America/Sao_Paulo"], ["London", "Europe/London"], ["Johannesburg", "Africa/Johannesburg"], ["Berlin", "Europe/Berlin"], ["Mumbai", "Asia/Kolkata"], ["Tokyo", "Asia/Tokyo"], ["Sydney", "Australia/Sydney"]];
+  const offset = (ms: number, tz: string) => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(ms).map((x) => [x.type, Number(x.value)]));
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000;
+  };
+  const mine = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const zones = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : CITIES.map((c) => c[1]);
+  const sel = $<HTMLSelectElement>("z");
+  for (const z of new Set([mine, "UTC", ...zones])) sel.add(new Option(z.replace(/_/g, " "), z, z === mine, z === mine));
+  const now = new Date();
+  if (now.getHours() >= 19) now.setDate(now.getDate() + 1); // default to the next 20:00
+  const pad = (n: number) => String(n).padStart(2, "0");
+  $<HTMLInputElement>("d").value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const run = () => {
+    const [y, m, d] = $<HTMLInputElement>("d").value.split("-").map(Number);
+    const [hh, mm] = $<HTMLInputElement>("t").value.split(":").map(Number);
+    if (!y || Number.isNaN(hh)) { $("rel").textContent = "Pick a date and time"; return; }
+    const wall = Date.UTC(y, m - 1, d, hh, mm);
+    let utc = wall - offset(wall, sel.value);
+    utc = wall - offset(utc, sel.value);
+    const s = Math.floor(utc / 1000);
+    const name = $<HTMLInputElement>("n").value.trim() || "Going live";
+    $("disc").textContent = `${name}: <t:${s}:F> (<t:${s}:R>)`;
+    const fmt = (tz: string) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short", hour: "2-digit", minute: "2-digit" }).format(utc);
+    $("post").textContent = [name, ...CITIES.map(([c, tz]) => `${fmt(tz)}  ${c}`)].join("\n");
+    const mins = Math.round((utc - Date.now()) / 60000);
+    const a = Math.abs(mins);
+    const span = a < 60 ? `${a} min` : a < 2880 ? `${Math.floor(a / 60)} h ${a % 60} min` : `${Math.round(a / 1440)} days`;
+    $("rel").textContent = mins >= 0 ? `Live in ${span}` : `That was ${span} ago`;
+  };
+  document.querySelector("[data-times]")!.addEventListener("input", run);
+  run();
+</script>

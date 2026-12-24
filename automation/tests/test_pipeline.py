@@ -24,12 +24,12 @@ import publisher  # noqa: E402
 import scout  # noqa: E402
 
 SAMPLE_POST = {
-    "title": "GTA 6 launch date confirmed for November 19",
-    "description": "Rockstar's launch date is November 19, 2026 for PS5 and Xbox Series X|S.",
+    "title": "Console update date confirmed for November 19",
+    "description": "The update arrives on November 19, 2026 for both consoles.",
     "status": "verified",
     "tags": ["release date", "ps5"],
     "body": (
-        "Rockstar has kept the launch date for November 19, 2026, on PlayStation 5 and Xbox Series X and S. "
+        "The company has kept the update date for November 19, 2026, on both of its current consoles. "
         "PC is not dated yet.\n\nThat is the only confirmed detail for now."
     ),
     "sources": [{"name": "Official newsroom", "url": "https://example.com/launch"}],
@@ -117,8 +117,8 @@ class PipelineTests(unittest.TestCase):
             "id": common.new_id(),
             "kind": "fun",
             "style": "poll",
-            "question": "Which GTA city do you like best?",
-            "options": ["Vice City", "Los Santos"],
+            "question": "Which game world do you like best?",
+            "options": ["Harbor City", "Los Santos"],
             "check": "",
             "status": "pending",
             "created": common.now_iso(),
@@ -135,12 +135,12 @@ class PipelineTests(unittest.TestCase):
 
     def test_verified_needs_an_official_feed(self):
         raw = json.dumps(
-            {"title": "A title", "description": "A short description.", "status": "verified", "tags": ["GTA 6!"], "body": "x" * 130}
+            {"title": "A title", "description": "A short description.", "status": "verified", "tags": ["OBS 32!"], "body": "x" * 130}
         )
         self.assertEqual(draft_news.validate_news(raw, official=False)["status"], "unconfirmed")
         post = draft_news.validate_news(raw, official=True)
         self.assertEqual(post["status"], "verified")
-        self.assertEqual(post["tags"], ["gta 6"])
+        self.assertEqual(post["tags"], ["obs 32"])
 
     def test_links_in_the_body_are_rejected(self):
         raw = json.dumps({"title": "t", "description": "d", "status": "rumor", "tags": [], "body": "See https://evil.example " + "x" * 130})
@@ -148,15 +148,15 @@ class PipelineTests(unittest.TestCase):
             draft_news.validate_news(raw, official=False)
 
     def test_copy_risk_catches_eight_word_runs_but_allows_paraphrase(self):
-        source = "Rockstar Games said the new trailer will show Vice City in full detail next week for fans."
-        self.assertTrue(common.copy_risk("Reports say Rockstar Games said the new trailer will show Vice City in full detail.", source))
-        self.assertFalse(common.copy_risk("A fresh look at Vice City is expected soon, according to the studio.", source))
+        source = "Example Games said the new trailer will show Harbor City in full detail next week for fans."
+        self.assertTrue(common.copy_risk("Reports say Example Games said the new trailer will show Harbor City in full detail.", source))
+        self.assertFalse(common.copy_risk("A fresh look at Harbor City is expected soon, according to the studio.", source))
 
     def test_fun_validation_drops_bad_polls(self):
         raw = json.dumps(
             [
-                {"style": "poll", "question": "Which GTA city do you like best?", "options": ["Vice City"]},
-                {"style": "poll", "question": "Which GTA city do you like best?", "options": ["Vice City", "Liberty City"], "check": ""},
+                {"style": "poll", "question": "Which game world do you like best?", "options": ["Harbor City"]},
+                {"style": "poll", "question": "Which game world do you like best?", "options": ["Harbor City", "Cloud City"], "check": ""},
                 {"style": "text", "text": "Launch week is almost here: what will you do first when the map opens up?", "check": ""},
             ]
         )
@@ -168,7 +168,7 @@ class PipelineTests(unittest.TestCase):
         text = publisher.render_news(SAMPLE_POST, "2026-10-15")
         self.assertTrue(text.startswith("---\n"))
         for line in [
-            'title: "GTA 6 launch date confirmed for November 19"',
+            'title: "Console update date confirmed for November 19"',
             "pubDate: 2026-10-15",
             "status: verified",
             "featured: false",
@@ -180,7 +180,7 @@ class PipelineTests(unittest.TestCase):
         sha = publisher.publish_news(SAMPLE_POST, draft_id="abcdef123456")
         self.assertTrue(sha)
         self.assertEqual(len(list((self.site / "src/content/news").glob("*.md"))), 1)
-        self.assertIn("News: GTA 6 launch date confirmed", git("log", "--oneline", "-1", "master", cwd=self.tmp / "origin.git"))
+        self.assertIn("News: Console update date confirmed", git("log", "--oneline", "-1", "master", cwd=self.tmp / "origin.git"))
         self.assertEqual(git("status", "--porcelain", cwd=self.site), "")
 
     def test_publish_refuses_changed_tracked_files(self):

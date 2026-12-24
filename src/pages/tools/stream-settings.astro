@@ -1,0 +1,64 @@
+---
+import ToolPage from "../../components/ToolPage.astro";
+import Btn from "../../components/Btn.astro";
+---
+<ToolPage title="Stream settings calculator" heading="Stream settings" description="Free OBS bitrate calculator. Enter your upload speed to get a safe bitrate, resolution and frame rate for streaming to Kick, Twitch or YouTube." lead="Run a speed test, type in your upload number, and copy the result into OBS.">
+  <div class="tool" data-settings>
+    <div class="tool__form">
+      <label class="field"><span>Upload speed in Mbps</span><input id="up" type="number" min="0.5" max="2000" step="0.1" value="12" inputmode="decimal" /></label>
+      <label class="field"><span>Highest bitrate your platform allows, in Kbps</span><input id="cap" type="number" min="1000" max="60000" step="100" value="6000" inputmode="numeric" /></label>
+      <fieldset class="bare"><legend>What are you playing?</legend>
+        <div class="choices">
+          <label><input type="radio" name="motion" value="fast" checked /><span>Fast action</span></label>
+          <label><input type="radio" name="motion" value="slow" /><span>Slower or chatting</span></label>
+        </div>
+      </fieldset>
+      <label class="field"><span>Stream length: <output id="hrs-o">4</output> hours</span><input id="hrs" type="range" min="1" max="12" value="4" /></label>
+    </div>
+    <div class="tool__out cut" aria-live="polite">
+      <p class="tool__big" id="big"></p>
+      <dl><dt>Video bitrate</dt><dd id="o-b"></dd><dt>Audio bitrate</dt><dd>160 Kbps</dd><dt>Rate control</dt><dd>CBR</dd><dt>Keyframe interval</dt><dd>2 seconds</dd><dt>Data used</dt><dd id="o-d"></dd></dl>
+      <p id="o-n"></p>
+      <pre id="o-copy" hidden></pre>
+      <Btn tone="yl" icon="copy" data-copy-from="#o-copy"><span data-label>Copy settings</span></Btn>
+    </div>
+  </div>
+  <Fragment slot="about">
+    <h2>How it works it out</h2>
+    <p>Your upload speed is shared with everything else in the house, so the calculator leaves a third of it free. It also stays under the limit you enter, because platforms can reject or re-compress anything above theirs. Limits change, so check your platform's own help page.</p>
+    <p>Then it picks a picture that bitrate can hold. A sharp 720p stream beats a blocky 1080p one, and fast games need more data for the same picture than a chat scene does.</p>
+    <h2>Still dropping frames?</h2>
+    <ul>
+      <li>Use a network cable. Wi-Fi is the usual culprit, not your speed.</li>
+      <li>Open View, then Stats in OBS. Dropped frames mean network trouble. Skipped frames mean your encoder can't keep up.</li>
+      <li>Lower the bitrate by 500 and test again before touching anything else.</li>
+    </ul>
+  </Fragment>
+</ToolPage>
+<style>.bare { border: 0; padding: 0; } .bare legend { font-weight: 700; margin-bottom: 0.5rem; padding: 0; }</style>
+<script>
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const run = () => {
+    const up = Math.max(0, Number($<HTMLInputElement>("up").value) || 0);
+    const cap = Math.max(500, Number($<HTMLInputElement>("cap").value) || 6000);
+    const hrs = Number($<HTMLInputElement>("hrs").value);
+    const fast = document.querySelector<HTMLInputElement>("input[name=motion]:checked")!.value === "fast";
+    const room = (up * 1000) / 1.5 - 160;
+    const rate = Math.floor(Math.min(cap, room, 12000) / 100) * 100;
+    const steps: [number, string][] = fast
+      ? [[5800, "1080p at 60 fps"], [4300, "900p at 60 fps"], [3000, "720p at 60 fps"], [1800, "720p at 30 fps"], [800, "480p at 30 fps"]]
+      : [[4500, "1080p at 60 fps"], [3000, "1080p at 30 fps"], [2300, "720p at 60 fps"], [1500, "720p at 30 fps"], [800, "480p at 30 fps"]];
+    const hit = steps.find(([min]) => rate >= min);
+    $("hrs-o").textContent = String(hrs);
+    $("big").textContent = hit ? hit[1] : "Record, don't stream";
+    $("o-b").textContent = hit ? `${rate.toLocaleString("en")} Kbps` : "Too low";
+    const gb = ((Math.max(rate, 0) + 160) * hrs * 3600) / 8 / 1e6;
+    $("o-d").textContent = hit ? `about ${gb.toFixed(1)} GB in ${hrs} h` : "None";
+    $("o-n").textContent = !hit
+      ? "Your upload can't hold a stable stream yet. Record locally and post clips instead."
+      : cap <= room ? "Your upload has room to spare. The platform limit is what's holding you here." : "Your upload speed is the limit. Keep downloads and cloud backups off while you're live.";
+    $("o-copy").textContent = hit ? `${hit[1]}\nVideo bitrate: ${rate} Kbps (CBR)\nAudio bitrate: 160 Kbps\nKeyframe interval: 2 s` : $("o-n").textContent;
+  };
+  document.querySelector("[data-settings]")!.addEventListener("input", run);
+  run();
+</script>

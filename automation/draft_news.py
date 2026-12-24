@@ -36,11 +36,11 @@ from common import (
     write_json,
 )
 
-SYSTEM_PROMPT = """You write short GTA 6 news posts for a fan community site.
+SYSTEM_PROMPT = """You write short gaming, streaming and AI news posts for a streamer's website.
 Rules:
 - Use only facts that appear in the article text you are given. Leave out anything you are unsure of.
 - Write in your own words. Do not copy sentences, and never quote more than 10 words in a row.
-- Set "status" to "verified" only when the article quotes an official Rockstar, Take-Two or platform statement.
+- Set "status" to "verified" only when the article quotes an official statement from the company involved.
   Use "rumor" for claims that are reported but not confirmed. Use "unconfirmed" when unsure.
 - Reply with one JSON object and nothing else, with these keys:
   "title" (max 110 characters),

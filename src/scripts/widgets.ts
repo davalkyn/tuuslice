@@ -1,58 +1,3 @@
-import { reduceMotion } from "./env";
-
-/* ---------------- launch countdown (to local midnight on launch day) ---------------- */
-
-export function initCountdown() {
-  document.querySelectorAll<HTMLElement>("[data-countdown]").forEach((root) => {
-    const [y, m, d] = (root.dataset.countdown || "").split("-").map(Number);
-    if (!y || !m || !d) return;
-    const target = new Date(y, m - 1, d, 0, 0, 0).getTime();
-    const units = root.querySelector<HTMLElement>("[data-countdown-units]");
-    const caption = root.querySelector<HTMLElement>("[data-countdown-caption]");
-    const out = root.querySelector<HTMLElement>("[data-countdown-out]");
-    const nums: Record<string, HTMLElement | null> = {};
-    for (const key of ["days", "hours", "minutes", "seconds"]) nums[key] = root.querySelector(`[data-unit="${key}"]`);
-    const prev: Record<string, string> = {};
-
-    const tick = () => {
-      const diff = target - Date.now();
-      if (diff <= 0) {
-        if (units) units.hidden = true;
-        if (caption) caption.hidden = true;
-        if (out) out.hidden = false;
-        return false;
-      }
-      const s = Math.floor(diff / 1000);
-      const values: Record<string, number> = {
-        days: Math.floor(s / 86400),
-        hours: Math.floor((s % 86400) / 3600),
-        minutes: Math.floor((s % 3600) / 60),
-        seconds: s % 60,
-      };
-      for (const key in values) {
-        const el = nums[key];
-        if (!el) continue;
-        const text = String(values[key]).padStart(2, "0");
-        if (prev[key] === text) continue;
-        el.textContent = text;
-        if (prev[key] !== undefined && !reduceMotion) {
-          el.classList.remove("tick");
-          void el.offsetWidth;
-          el.classList.add("tick");
-        }
-        prev[key] = text;
-      }
-      return true;
-    };
-
-    if (tick()) {
-      const id = window.setInterval(() => {
-        if (!tick()) window.clearInterval(id);
-      }, 1000);
-    }
-  });
-}
-
 /* ---------------- stream schedule in the viewer's own time zone ---------------- */
 
 const DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
@@ -103,7 +48,7 @@ export function initSchedule() {
   const roots = document.querySelectorAll<HTMLElement>("[data-schedule]");
   if (!roots.length) return;
   const dayFmt = new Intl.DateTimeFormat(undefined, { weekday: "long" });
-  const timeFmt = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
+  const timeFmt = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
   const zoneFmt = new Intl.DateTimeFormat(undefined, { timeZoneName: "short" });
   const zoneName = zoneFmt.formatToParts(new Date()).find((p) => p.type === "timeZoneName")?.value ?? "";
 
@@ -118,34 +63,35 @@ export function initSchedule() {
       const dayEl = slot.querySelector("[data-slot-day]");
       const timeEl = slot.querySelector("[data-slot-time]");
       if (dayEl) dayEl.textContent = dayFmt.format(occ.start);
-      if (timeEl) timeEl.textContent = `${timeFmt.format(occ.start)} – ${timeFmt.format(occ.end)} ${zoneName}`;
+      if (timeEl) timeEl.textContent = `${timeFmt.format(occ.start)} ${zoneName}`;
     });
 
     root.querySelectorAll("[data-local-zone]").forEach((el) => (el.textContent = zoneName));
 
     const next = upcoming.sort((a, b) => a.start - b.start)[0];
+    const first = root.querySelector<HTMLElement>("[data-first-time]");
+    if (first && next) first.textContent = `${timeFmt.format(next.start)} ${zoneName}`;
     const nextEl = root.querySelector<HTMLElement>("[data-next-stream]");
     if (next && nextEl) {
       const now = Date.now();
       nextEl.textContent =
         next.start <= now
-          ? `Scheduled now: ${next.title}`
-          : `Next stream ${relative(next.start - now)} · ${dayFmt.format(next.start)} ${timeFmt.format(next.start)}`;
+          ? "Scheduled now"
+          : `Next stream ${relative(next.start - now)}`;
       nextEl.hidden = false;
     }
   });
 }
 
-/* ---------------- copy buttons + email "decrypt" ---------------- */
+/* ---------------- copy buttons ---------------- */
 
-async function copyText(text: string) {
+export async function copyText(text: string) {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
     const ta = document.createElement("textarea");
     ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
+    ta.style.cssText = "position:fixed;opacity:0";
     document.body.appendChild(ta);
     ta.select();
     document.execCommand("copy");
@@ -153,48 +99,18 @@ async function copyText(text: string) {
   }
 }
 
-function scramble(el: Element, text: string, onDone: () => void) {
-  const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%&*<>[]{}/\\";
-  const total = Math.max(text.length * 2, 18);
-  let frame = 0;
-  const step = () => {
-    const revealed = Math.floor((frame / total) * text.length);
-    let out = "";
-    for (let i = 0; i < text.length; i++) out += i < revealed ? text[i] : glyphs[Math.floor(Math.random() * glyphs.length)];
-    el.textContent = out;
-    if (++frame > total) {
-      el.textContent = text;
-      onDone();
-    } else window.setTimeout(step, 28);
-  };
-  step();
-}
-
+/** data-copy holds the text, or data-copy-from points at the element to read it from. */
 export function initCopy() {
-  document.querySelectorAll<HTMLElement>("[data-copy]").forEach((btn) => {
-    btn.addEventListener("click", async (e) => {
-      const value = btn.dataset.copy || "";
-      const label = btn.querySelector("[data-copy-label]");
-      const display = btn.querySelector("[data-copy-display]");
-      const isLink = btn.tagName === "A";
-      if (isLink && btn.dataset.copied === "1") return; // second click: let the mailto open
-      if (isLink) e.preventDefault();
-      await copyText(value);
-      const reset = label?.textContent ?? "";
-      const done = () => {
-        btn.classList.add("copied");
-        btn.dataset.copied = "1";
-        if (label) label.textContent = "Copied!";
-        window.setTimeout(() => {
-          btn.classList.remove("copied");
-          if (label) label.textContent = reset;
-        }, 1800);
-      };
-      if (display && !reduceMotion) scramble(display, value, done);
-      else {
-        if (display) display.textContent = value;
-        done();
-      }
+  document.querySelectorAll<HTMLElement>("[data-copy], [data-copy-from]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const from = btn.dataset.copyFrom ? document.querySelector<HTMLElement>(btn.dataset.copyFrom) : null;
+      await copyText(from ? from.textContent || "" : btn.dataset.copy || "");
+      const labels = btn.querySelectorAll<HTMLElement>("[data-label]");
+      labels.forEach((l) => {
+        l.dataset.was ??= l.textContent || "";
+        l.textContent = "Copied";
+        window.setTimeout(() => (l.textContent = l.dataset.was!), 1600);
+      });
     });
   });
 }
@@ -216,38 +132,25 @@ export function initVideoFacades() {
   });
 }
 
-/* ---------------- filter chips (guides & tips) ---------------- */
+/* ---------------- mobile menu ---------------- */
 
-export function initFilters() {
-  document.querySelectorAll<HTMLElement>("[data-filter-group]").forEach((group) => {
-    const target = document.querySelector<HTMLElement>(group.dataset.filterGroup || "");
-    if (!target) return;
-    const chips = Array.from(group.querySelectorAll<HTMLButtonElement>("[data-filter]"));
-    const items = Array.from(target.querySelectorAll<HTMLElement>("[data-kind]"));
-    const empty = document.querySelector<HTMLElement>(group.dataset.filterEmpty || "");
-
-    const select = (value: string, push: boolean) => {
-      chips.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.filter === value)));
-      let shown = 0;
-      items.forEach((item) => {
-        const match = value === "all" || item.dataset.kind === value;
-        item.hidden = !match;
-        if (match) {
-          shown++;
-          item.classList.add("in-view");
-        }
-      });
-      if (empty) empty.hidden = shown > 0;
-      if (push) {
-        const url = new URL(window.location.href);
-        if (value === "all") url.searchParams.delete("type");
-        else url.searchParams.set("type", value);
-        history.replaceState(null, "", url);
-      }
-    };
-
-    chips.forEach((chip) => chip.addEventListener("click", () => select(chip.dataset.filter || "all", true)));
-    const initial = new URLSearchParams(window.location.search).get("type");
-    if (initial && chips.some((c) => c.dataset.filter === initial)) select(initial, false);
+export function initMenu() {
+  const sheet = document.querySelector<HTMLElement>(".sheet");
+  const open = document.querySelector<HTMLButtonElement>("[data-menu-open]");
+  const close = document.querySelector<HTMLButtonElement>("[data-menu-close]");
+  if (!sheet || !open || !close) return;
+  const toggle = (on: boolean) => {
+    sheet.classList.toggle("open", on);
+    open.setAttribute("aria-expanded", String(on));
+    document.documentElement.style.overflow = on ? "hidden" : "";
+    document.querySelectorAll<HTMLElement>("main, footer, .nav").forEach((el) => (el.inert = on));
+    (on ? close : open).focus();
+  };
+  open.addEventListener("click", () => toggle(true));
+  close.addEventListener("click", () => toggle(false));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && sheet.classList.contains("open")) toggle(false);
   });
+  // Coming back through the back/forward cache should not leave the menu open.
+  addEventListener("pageshow", (e) => e.persisted && sheet.classList.contains("open") && toggle(false));
 }

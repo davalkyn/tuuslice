@@ -1,0 +1,142 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Btn from "../components/Btn.astro";
+---
+<BaseLayout title="Two Slices arcade" description="A free browser game from tuuslice. Slice every shape twice, dodge the lag, and beat your best score in 45 seconds." bodyClass="arcade-body">
+  <section class="arc" data-arcade>
+    <canvas aria-hidden="true"></canvas>
+    <div class="arc__hud"><p><span class="display" data-score>0</span> points</p><p data-lives aria-label="Lives"></p><p><span class="display" data-time>45</span> seconds</p></div>
+    <p class="arc__pop display" data-pop aria-hidden="true"></p>
+    <div class="arc__card" data-card>
+      <h1 class="display" data-head>Two Slices</h1>
+      <p class="lead" data-text>Swipe to cut each shape. Cut a half again for the second slice, worth more than double. Hitting LAG costs a life.</p>
+      <div class="row"><Btn data-play><span data-play-label>Play</span></Btn><Btn tone="wh" data-share hidden><span data-label>Share my score</span></Btn></div>
+      <p data-best hidden></p>
+      <p class="small" data-after hidden>Good at finding the cut? <a class="tlink" href="/auraclip/">AuraClip</a> does it to four-hour streams.</p>
+    </div>
+    <p class="sr" aria-live="polite" data-say></p>
+  </section>
+</BaseLayout>
+<style>
+  :global(.arcade-body) { overscroll-behavior: none; }
+  .arc { position: relative; height: 100svh; min-height: 560px; overflow: hidden; user-select: none; -webkit-user-select: none; background: var(--y); }
+  .arc:global(.playing) { touch-action: none; cursor: crosshair; }
+  .arc canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .arc__hud { position: absolute; z-index: 1; left: var(--gut); right: var(--gut); top: 92px; max-width: var(--max); margin: auto; display: flex; justify-content: space-between; align-items: end; pointer-events: none; font-weight: 700; opacity: 0; transition: opacity 0.3s; }
+  .playing .arc__hud, :global(.playing) .arc__hud { opacity: 1; }
+  .arc__hud .display { font-size: clamp(2.6rem, 7vw, 4.6rem); display: block; line-height: 0.9; }
+  .arc__hud [data-lives] { display: flex; gap: 6px; }
+  .arc__hud :global(i) { width: 26px; height: 26px; background: var(--pk); clip-path: polygon(0 0, 100% 0, 100% 34%, 0 66%, 0 74%, 100% 42%, 100% 100%, 0 100%); }
+  .arc__hud :global(i.off) { background: rgb(20 16 30 / 0.2); }
+  .arc__pop { position: absolute; left: 0; top: 0; font-size: 2.6rem; pointer-events: none; opacity: 0; color: var(--ink); }
+  .arc__card { position: absolute; inset: 0; margin: auto; width: min(620px, 100% - 2 * var(--gut)); height: fit-content; display: grid; gap: 1.2rem; justify-items: start; }
+  .arc__card h1 { font-size: clamp(4rem, 13vw, 8.4rem); }
+</style>
+<script>
+  import { Slicer, type Piece } from "../scripts/slicer";
+  import { SHAPE_NAMES } from "../lib/shapes";
+  import { pick, rand, reduceMotion } from "../scripts/env";
+  import { copyText } from "../scripts/widgets";
+  const root = document.querySelector<HTMLElement>("[data-arcade]")!;
+  const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const KEY = "tuus-two-slices";
+  const COLORS = ["#ff3d7f", "#38d6ff", "#ffffff"];
+  let best = 0;
+  try { best = Number(localStorage.getItem(KEY)) || 0; } catch { /* storage off */ }
+  let on = false, score = 0, lives = 3, left = 45, spawn = 0, chain = 0, chainT = 0;
+  const label = (s: string) => root.querySelectorAll("[data-play-label]").forEach((l) => (l.textContent = s));
+  const showBest = () => { const el = q("[data-best]"); el.hidden = !best; el.textContent = `Your best: ${best}`; };
+  const hud = () => {
+    q("[data-score]").textContent = String(score);
+    q("[data-time]").textContent = String(Math.max(0, Math.ceil(left)));
+    q("[data-lives]").innerHTML = [0, 1, 2].map((i) => `<i class="${i < lives ? "" : "off"}"></i>`).join("");
+  };
+  const pop = (text: string, x: number, y: number) => {
+    const el = q("[data-pop]");
+    el.textContent = text;
+    const px = Math.min(root.clientWidth - 170, Math.max(10, x - 50));
+    el.animate([{ transform: `translate(${px}px, ${y - 20}px) scale(.6)`, opacity: 1 }, { transform: `translate(${px}px, ${y - 90}px) scale(1.15)`, opacity: 0 }], { duration: reduceMotion ? 300 : 700, easing: "cubic-bezier(.16,1,.3,1)" });
+  };
+  const game = new Slicer(q<HTMLCanvasElement>("canvas"), root, {
+    game: true,
+    onCut(p: Piece, x, y) {
+      if (!on) return;
+      if (p.shape === "lag") {
+        lives--;
+        chain = 0;
+        pop("LAG!", x, y);
+        if (!reduceMotion) root.animate([{ transform: "translate(-9px,4px)" }, { transform: "translate(8px,-5px)" }, { transform: "none" }], { duration: 220 });
+        hud();
+        if (lives <= 0) end("Lag got you");
+        return;
+      }
+      chain++;
+      chainT = 0.55;
+      const second = p.cuts.length === 1;
+      const got = (second ? 25 : 10) * Math.min(5, 1 + Math.floor((chain - 1) / 3));
+      score += got;
+      if (second || chain % 3 === 0) pop(`+${got}`, x, y);
+      hud();
+    },
+    onTick(dt) {
+      if (!on) {
+        // Attract mode: a few shapes to practise on beside the start card.
+        spawn -= dt;
+        if (spawn <= 0 && !reduceMotion) {
+          spawn = rand(0.8, 1.3);
+          launch(rand(game.w > 800 ? 0.68 : 0.15, 0.92) * game.w, (game.w > 800 ? rand(0.5, 0.85) : rand(0.16, 0.26)) * game.h, false);
+        }
+        return;
+      }
+      left -= dt;
+      chainT -= dt;
+      if (chainT <= 0) chain = 0;
+      spawn -= dt;
+      if (spawn <= 0) {
+        const t = 1 - left / 45;
+        spawn = rand(0.75, 1.15) - t * 0.45;
+        const n = Math.random() < 0.25 + t * 0.45 ? 2 : 1;
+        for (let i = 0; i < n; i++) {
+          launch(rand(0.14, 0.86) * game.w, rand(0.55, 0.8) * game.h, Math.random() < 0.12 + t * 0.12);
+        }
+      }
+      hud();
+      if (left <= 0) end("Time!");
+    },
+  });
+  function launch(x: number, peak: number, lag: boolean) {
+    game.pieces.push(game.make({ x, y: game.h + 50, vx: (game.w / 2 - x) * (on ? rand(0.1, 0.4) : 0), vy: -Math.sqrt(2 * 620 * peak), vr: rand(-2, 2), rot: rand(-1, 1), size: Math.min(120, Math.max(78, game.w * 0.1)), shape: lag ? "lag" : pick(SHAPE_NAMES), color: pick(COLORS) }));
+  }
+  function end(title: string) {
+    on = false;
+    root.classList.remove("playing");
+    const record = score > best;
+    if (record) { best = score; try { localStorage.setItem(KEY, String(best)); } catch { /* storage off */ } }
+    q("[data-head]").textContent = title;
+    q("[data-text]").textContent = record ? `${score} points. That's your new best.` : `${score} points.`;
+    q("[data-say]").textContent = `${title} ${score} points.`;
+    label("Go again");
+    showBest();
+    q("[data-share]").hidden = false;
+    q("[data-after]").hidden = false;
+    window.setTimeout(() => { q("[data-card]").hidden = false; }, 500);
+  }
+  q("[data-play]").addEventListener("click", () => {
+    score = 0; lives = 3; left = 45; spawn = 0.3; chain = 0;
+    game.pieces = [];
+    q("[data-card]").hidden = true;
+    root.classList.add("playing");
+    window.scrollTo(0, 0);
+    hud();
+    on = true;
+  });
+  q("[data-share]").addEventListener("click", async () => {
+    const text = `I scored ${score} in Two Slices. Beat it: ${location.origin}/arcade/`;
+    if (navigator.share) { try { await navigator.share({ text }); } catch { /* cancelled */ } return; }
+    await copyText(text);
+    root.querySelectorAll("[data-share] [data-label]").forEach((l) => { l.textContent = "Copied"; setTimeout(() => (l.textContent = "Share my score"), 1600); });
+  });
+  document.addEventListener("visibilitychange", () => (document.hidden ? game.stop() : game.start()));
+  showBest();
+  game.start();
+</script>

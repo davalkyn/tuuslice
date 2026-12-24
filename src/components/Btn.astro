@@ -1,0 +1,10 @@
+---
+import Icon from "./Icon.astro";
+interface Props { href?: string; icon?: string; tone?: "ink" | "pk" | "cy" | "yl" | "wh"; small?: boolean; class?: string; sponsored?: boolean; [key: string]: unknown }
+const { href, icon, tone = "ink", small, class: cls, sponsored, ...rest } = Astro.props;
+const Tag = href ? "a" : "button";
+const external = typeof href === "string" && /^https?:/.test(href);
+const text = await Astro.slots.render("default");
+const link = external ? { target: "_blank", rel: sponsored ? "sponsored noopener noreferrer" : "noopener noreferrer" } : {};
+---
+<Tag href={href} type={href ? undefined : "button"} class:list={["btn", tone !== "ink" && tone, small && "sm", cls]} {...link} {...rest}><span>{icon && <Icon name={icon} size={20} />}<Fragment set:html={text} /></span><span aria-hidden="true">{icon && <Icon name={icon} size={20} />}<Fragment set:html={text} /></span></Tag>

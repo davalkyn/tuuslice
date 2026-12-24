@@ -19,7 +19,7 @@ backend:
 site_url: https://tuuslice.thevoid.workers.dev
 display_url: https://tuuslice.thevoid.workers.dev
 logo:
-  src: /favicon.svg
+  src: /favicon.png
 
 media_folder: public/uploads
 public_folder: /uploads
@@ -48,7 +48,7 @@ collections:
     sortable_fields: [pubDate, title]
     # Shared fields are defined here once (&anchor) and reused below (*alias).
     fields:
-      - &title { label: Title, name: title, widget: string, hint: "Clear and searchable, e.g. 'GTA 6 on Series S: what we know'." }
+      - &title { label: Title, name: title, widget: string, hint: "Clear and searchable, e.g. 'OBS audio out of sync: how to fix it'." }
       - &description
         label: Summary
         name: description
@@ -73,12 +73,12 @@ collections:
           - { label: Outlet and headline, name: name, widget: string }
           - { label: Link, name: url, widget: string, required: false }
       - &body { label: Body, name: body, widget: markdown }
-      - &cover { label: Cover image, name: cover, widget: image, required: false, hint: "Optional, 16:9 works best. Use your own screenshots or art, not Rockstar's. Leave empty for the neon sunset cover." }
+      - &cover { label: Cover image, name: cover, widget: image, required: false, hint: "Optional, 16:9 works best. Use your own screenshots or art. Leave empty for an automatic cover in your brand colours." }
       - &coverAlt { label: Cover description (alt text), name: coverAlt, widget: string, required: false }
-      - &tags { label: Tags, name: tags, widget: list, required: false, hint: "Comma separated, e.g. series s, money, missions" }
+      - &tags { label: Tags, name: tags, widget: list, required: false, hint: "Comma separated, e.g. obs, clips, ai" }
       - &updatedDate { label: Updated date, name: updatedDate, widget: datetime, type: date, required: false, hint: "Set this when you update a post with new info." }
       - &draft { label: Draft (hide from the site), name: draft, widget: boolean, default: false, required: false }
-      - &featured { label: Featured, name: featured, widget: boolean, default: false, required: false, hint: "Featured guides and tips show first on the home page." }
+      - &featured { label: Featured, name: featured, widget: boolean, default: false, required: false, hint: "Marks this as a highlight." }
 
   # -------------------------------------------------------------------------
   - name: guides
@@ -105,8 +105,8 @@ collections:
         required: false
         options:
           - { label: PS5, value: ps5 }
-          - { label: Xbox Series X, value: xbox-series-x }
-          - { label: Xbox Series S, value: xbox-series-s }
+          - { label: Xbox, value: xbox }
+          - { label: Switch, value: switch }
           - { label: PC, value: pc }
       - *body
       - &gear
@@ -127,21 +127,6 @@ collections:
       - *featured
       - *updatedDate
       - *draft
-
-  # -------------------------------------------------------------------------
-  - name: tips
-    label: Tips & Tricks
-    label_singular: Tip
-    description: "Quick wins players can use in five minutes or less."
-    folder: src/content/tips
-    create: true
-    extension: md
-    format: frontmatter
-    slug: "{{slug}}"
-    preview_path: "tips/{{slug}}/"
-    summary: "{{title}} · {{pubDate}}"
-    sortable_fields: [pubDate, title]
-    fields: [*title, *description, *pubDate, *platforms, *body, *gear, *cover, *coverAlt, *tags, *featured, *updatedDate, *draft]
 
   # -------------------------------------------------------------------------
   - name: blog
@@ -181,6 +166,7 @@ collections:
           - { label: TikTok, value: tiktok }
           - { label: Kick, value: kick }
       - { label: Link, name: url, widget: string, hint: "e.g. https://www.youtube.com/watch?v=… or https://www.tiktok.com/@tuuslice/video/…" }
+      - { label: Note, name: note, widget: text, required: false, hint: "One line under the title." }
       - { label: Date, name: pubDate, widget: datetime, type: date, default: "{{now}}" }
       - { label: Featured, name: featured, widget: boolean, default: false, required: false }
       - { label: Draft (hide from the site), name: draft, widget: boolean, default: false, required: false }
@@ -188,7 +174,7 @@ collections:
   # -------------------------------------------------------------------------
   - name: data
     label: Site data
-    description: "Links, schedule, gear and the Series S tracker."
+    description: "Links, schedule, gear and audience numbers."
     files:
       - name: settings
         label: Settings & links
@@ -196,7 +182,6 @@ collections:
         fields:
           - { label: Brand name, name: brand, widget: string }
           - { label: Tagline, name: tagline, widget: text }
-          - { label: GTA 6 launch date, name: launchDate, widget: datetime, type: date, hint: "The countdown runs to midnight on this date in each visitor's time zone." }
           - { label: Kick channel name, name: kickSlug, widget: string }
           - label: Social links
             name: socials
@@ -216,14 +201,27 @@ collections:
               - { label: PayPal link, name: paypal, widget: string }
               - { label: Solana address, name: solana, widget: string }
           - { label: Business email, name: businessEmail, widget: string }
+          - label: AuraClip
+            name: auraclip
+            widget: object
+            fields:
+              - { label: Website, name: site, widget: string }
+              - { label: Free trial link, name: trial, widget: string }
+              - { label: Buy link, name: buy, widget: string }
+              - { label: Support email, name: support, widget: string }
+              - { label: Trial length (days), name: trialDays, widget: number, value_type: int }
+              - { label: "Price, e.g. $29", name: price, widget: string }
+              - { label: Licence length (days), name: licenseDays, widget: number, value_type: int }
           - label: Audience numbers (shown to sponsors when above 0)
             name: stats
             widget: object
             fields:
+              - { label: Date checked, name: checked, widget: datetime, type: date }
+              - { label: TikTok followers, name: tiktokFollowers, widget: number, value_type: int, min: 0, default: 0 }
+              - { label: TikTok likes, name: tiktokLikes, widget: number, value_type: int, min: 0, default: 0 }
               - { label: Discord members, name: discordMembers, widget: number, value_type: int, min: 0, default: 0 }
-              - { label: Telegram subscribers, name: telegramMembers, widget: number, value_type: int, min: 0, default: 0 }
-              - { label: Kick followers, name: kickFollowers, widget: number, value_type: int, min: 0, default: 0 }
               - { label: YouTube subscribers, name: youtubeSubscribers, widget: number, value_type: int, min: 0, default: 0 }
+              - { label: Telegram subscribers, name: telegramMembers, widget: number, value_type: int, min: 0, default: 0 }
               - { label: Monthly site visitors, name: monthlyVisitors, widget: number, value_type: int, min: 0, default: 0 }
           - { label: Discord server ID (optional), name: discordServerId, widget: string, required: false, hint: "Enable Server Widget in Discord settings, then paste the server ID to show a live widget on the Community page." }
           - { label: AdSense client ID (optional), name: adsenseClientId, widget: string, required: false, hint: "Only after AdSense approves the site, e.g. ca-pub-1234567890." }
@@ -263,28 +261,3 @@ collections:
               - { label: Why I use it, name: why, widget: text }
               - { label: Affiliate link, name: url, widget: string, required: false, hint: "Leave empty until you have an affiliate link." }
               - { label: Core kit (show first), name: featured, widget: boolean, default: false, required: false }
-
-      - name: series-s
-        label: Series S tracker
-        file: src/data/series-s.json
-        fields:
-          - { label: Last updated, name: updated, widget: datetime, type: date }
-          - { label: Intro, name: intro, widget: text }
-          - label: Rows
-            name: rows
-            widget: list
-            summary: "{{fields.metric}}: {{fields.seriesS}} ({{fields.status}})"
-            fields:
-              - { label: Metric, name: metric, widget: string }
-              - { label: PS5, name: ps5, widget: string }
-              - { label: Series X, name: seriesX, widget: string }
-              - { label: Series S, name: seriesS, widget: string }
-              - label: Status
-                name: status
-                widget: select
-                options:
-                  - { label: Rumor, value: rumor }
-                  - { label: Verified, value: verified }
-                  - { label: Unconfirmed, value: unconfirmed }
-                  - { label: Tested on stream, value: tested }
-              - { label: Source, name: source, widget: string }

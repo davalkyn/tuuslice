@@ -1,0 +1,24 @@
+---
+import { SOCIALS, settings } from "../lib/site";
+import Icon from "./Icon.astro";
+const tones = ["y", "p", "c", "w", "y", "p"];
+---
+<ul class="follow">
+  {SOCIALS.map((s, i) => (
+    <li><a class={`f-${tones[i]}`} href={s.href} target="_blank" rel="noopener noreferrer">
+      <Icon name={s.key} size={44} />
+      <strong>{s.label}</strong><span>{s.key === "kick" ? settings.kickSlug : s.note}</span>
+    </a></li>
+  ))}
+</ul>
+<style>
+  .follow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .follow a { --f: var(--y); display: grid; gap: 0.15rem; align-content: end; min-height: 210px; padding: 1.2rem; background: var(--f); color: var(--ink); text-decoration: none; transition: transform 0.5s var(--out); }
+  .f-p { --f: var(--pk) !important; } .f-c { --f: var(--cy) !important; } .f-w { --f: var(--w) !important; }
+  .follow a :global(svg) { margin-bottom: auto; transition: transform 0.5s var(--out); }
+  .follow strong { font-weight: 900; font-stretch: 68%; font-size: 1.8rem; line-height: 1; margin-top: 3rem; }
+  .follow a:hover { transform: translateY(-14px) skewY(-2deg); }
+  .follow a:hover :global(svg) { transform: scale(1.25) rotate(-8deg); }
+  @media (max-width: 960px) { .follow { grid-template-columns: repeat(3, minmax(0, 1fr)); } .follow a { min-height: 160px; } }
+  @media (max-width: 480px) { .follow { grid-template-columns: repeat(2, minmax(0, 1fr)); } .follow strong { font-size: 1.5rem; margin-top: 1.6rem; } }
+</style>

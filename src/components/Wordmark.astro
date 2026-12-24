@@ -1,0 +1,19 @@
+---
+// The banner wordmark, traced so each letter can move on its own.
+import word from "../data/wordmark.json";
+---
+<svg class="word" viewBox="0 0 1000 390" role="img" aria-label="tuuslice. Two slices. No chill.">
+  <path class="word__sil" fill="#14101e" d={word.sil} />
+  {word.letters.map(([c, d], i) => <path class="word__l" style={`--n:${i}`} fill={c === "w" ? "#fff" : "#ff3d7f"} fill-rule="evenodd" d={d} />)}
+  <path class="word__tag" fill="#38d6ff" fill-rule="evenodd" d={word.tag} />
+</svg>
+<style>
+  .word { width: 100%; height: auto; overflow: visible; }
+  .word__sil { animation: stamp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; transform-origin: 50% 50%; }
+  .word__l { animation: letter 0.75s cubic-bezier(0.2, 1.5, 0.4, 1) both; animation-delay: calc(0.12s + var(--n) * 0.045s); transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.35s cubic-bezier(0.2, 1.8, 0.4, 1); }
+  .word__l:hover { transform: translateY(-14px) rotate(-3deg); }
+  .word__tag { animation: fade 0.4s 0.65s both; }
+  @keyframes stamp { from { transform: scale(0.8); opacity: 0; } }
+  @keyframes letter { from { transform: translateY(-90px) scaleY(1.3); opacity: 0; } }
+  @keyframes fade { from { opacity: 0; } }
+</style>

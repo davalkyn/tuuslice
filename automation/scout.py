@@ -234,7 +234,7 @@ def serve(dry_run: bool) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Scout: the Telegram approval bot for the GTA site.")
+    parser = argparse.ArgumentParser(description="Scout: the Telegram approval bot for the tuuslice site.")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("check", help="verify the token and webhook")
     sub.add_parser("test-card", help="send one sample draft")

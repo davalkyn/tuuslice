@@ -1,26 +1,14 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import EmptyState from "../../components/EmptyState.astro";
-import PageHead from "../../components/PageHead.astro";
 import PostCard from "../../components/PostCard.astro";
-import { getPosts } from "../../lib/content";
-
-const posts = await getPosts("blog");
+import { getAllPosts } from "../../lib/content";
+const posts = await getAllPosts(["blog", "news"]);
 ---
-
-<BaseLayout title="Blog" description="Updates from tuuslice: stream plans, community news and behind-the-scenes on the road to GTA 6.">
-  <PageHead eyebrow="From the channel" title="The" accent="blog" lead="Stream plans, community updates and the occasional rant. Straight from me." />
-  <section class="wrap section" style="padding-top: 0">
-    {
-      posts.length ? (
-        <div class="grid grid--3" data-reveal-group>
-          {posts.map((post) => (
-            <PostCard post={post} morph headingLevel="h2" />
-          ))}
-        </div>
-      ) : (
-        <EmptyState title="No posts yet" text="The first blog post is on its way." />
-      )
-    }
+<BaseLayout title="Blog" description="Updates from tuuslice: stream plans, new tools, and gaming and AI news worth knowing.">
+  <section class="band c flat page-top">
+    <div class="wrap">
+      <h1 data-slice>Blog</h1>
+      <div class="grid3 gap-top">{posts.map((p) => <PostCard post={p} />)}</div>
+    </div>
   </section>
 </BaseLayout>
